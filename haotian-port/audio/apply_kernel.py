@@ -249,6 +249,111 @@ build_audioreach_graphs(void)
     return text
 
 
+def transform_mic(text):
+    """S1.1：haotian 门控 K90 麦克风硬件准备，绝不触 GPIO182/183 与 LPI 引脚。
+
+    固定上游 annibale_mic.c 的 mic_hw_prepare() 入口带上一次性日志门控：
+    fb_haotian==1 且未显式 haotian_mic==1 时直接返回 false，K90 路径逐字不变。
+    幂等：已含门控标记则原样返回（与 haptics/apply_kernel.py 风格一致，
+    便于 CI 在已应用过的树上重复跑主机测试）。
+    """
+    if 'haotian_mic' in text:
+        return text
+    old = ("static bool\nmic_hw_prepare(void)\n{\n"
+           "\tif (mic_hw_prepared) {\n\t\treturn true;\n\t}\n")
+    assert text.count(old) == 1, 'unexpected mic_hw_prepare() entry'
+    gate = ("static bool\nmic_hw_prepare(void)\n{\n"
+            "\t/* haotian 红线：GPIO182 是天通卫星天线开关、183 亦禁止触碰；默认不走 K90 DMIC 引脚路径。 */\n"
+            "\t{\n"
+            "\t\tstatic bool haotian_mic_logged;\n"
+            "\t\tuint32_t haotian = 0, mic_on = 0;\n"
+            "\n"
+            "\t\tif (PE_parse_boot_argn(\"fb_haotian\", &haotian, sizeof(haotian)) && haotian == 1 &&\n"
+            "\t\t    !(PE_parse_boot_argn(\"haotian_mic\", &mic_on, sizeof(mic_on)) && mic_on == 1)) {\n"
+            "\t\t\tif (!haotian_mic_logged) {\n"
+            "\t\t\t\thaotian_mic_logged = true;\n"
+            "\t\t\t\tsay(\"haotian: K90 DMIC path disabled (fb_haotian=1, haotian_mic!=1); GPIO182/183 untouched\\n\");\n"
+            "\t\t\t}\n"
+            "\t\t\treturn false;\n"
+            "\t\t}\n"
+            "\t}\n"
+            "\tif (mic_hw_prepared) {\n\t\treturn true;\n\t}\n")
+    return text.replace(old, gate, 1)
+
+
+def transform_adsp(text):
+    """S1.5：在 annibale_adsp.c 做 250us 自适应轮询与 GPR 同步/发送锁拆分。
+
+    - 新增 aadsp_last_rx_us：glink_poll_rx() 每消费一个有效包时打时刻戳，
+      boot 线程在音频活跃或最近 1 秒有 RX 时以 250us 轮询，否则保留 5/20ms 退避。
+    - 新增 aadsp_sync_lock（仅 wait_ms>0 持有，保护 waited_*），发送完成后、
+      进入等待循环前释放 aadsp_tx_lock，让异步 OP_WRITE 不再被同步等待阻塞；
+      锁序固定 sync -> tx。发送失败时仅当 waited_token 仍属于本次调用才清零，
+      避免异步失败误清同步等待者的 token。
+    - 不触碰 SCM_PAS_* 与退出链；mic 活跃接口在当前上游不存在，故只用
+      annibale_audio_reach_is_active() 与 RX 时刻戳两个信号。
+    幂等：已含 aadsp_last_rx_us 标记则原样返回。
+    """
+    if 'aadsp_last_rx_us' in text:
+        return text
+
+    def replace(old, new):
+        nonlocal text
+        assert text.count(old) == 1, 'unexpected ADSP source: ' + old[:90]
+        text = text.replace(old, new, 1)
+
+    replace('static LCK_MTX_DECLARE(aadsp_tx_lock, &aadsp_lck_grp);\n',
+            'static LCK_MTX_DECLARE(aadsp_tx_lock, &aadsp_lck_grp);\n'
+            '/* S1.5 锁拆分：sync 锁仅同步等待持有以保护 waited_*，锁序固定 sync->tx。 */\n'
+            'static LCK_MTX_DECLARE(aadsp_sync_lock, &aadsp_lck_grp);\n')
+    replace('static bool waited_done;\n',
+            'static bool waited_done;\n'
+            '/* 最近一次有效 GLINK RX 包的时刻（us，now_us() 口径），供 boot 线程判断活跃窗。 */\n'
+            'static uint64_t aadsp_last_rx_us;\n')
+    replace('\t\tr = (uint32_t)(((uint64_t)r + step_bytes) % (uint64_t)glink_their_q_size);\n'
+            '\t\tsmem_poke(glink_their_read_at, r);\n',
+            '\t\taadsp_last_rx_us = now_us(); /* 有效包已消费：标记活跃窗起点，不改变队列状态 */\n'
+            '\t\tr = (uint32_t)(((uint64_t)r + step_bytes) % (uint64_t)glink_their_q_size);\n'
+            '\t\tsmem_poke(glink_their_read_at, r);\n')
+    replace('\tlck_mtx_lock(&aadsp_tx_lock);\n\tconst uint8_t *bytes = (const uint8_t *)pkt;\n',
+            '\t/* S1.5：同步调用先取 sync 锁串行化 waited_*；异步调用不取，发送段仍由 tx 锁保护。 */\n'
+            '\tif (wait_ms > 0) { lck_mtx_lock(&aadsp_sync_lock); }\n'
+            '\tlck_mtx_lock(&aadsp_tx_lock);\n\tconst uint8_t *bytes = (const uint8_t *)pkt;\n')
+    replace('\tif (!sent) {\n'
+            '\t\tlck_mtx_lock(&aadsp_gpr_lock);\n'
+            '\t\twaited_token = 0;\n'
+            '\t\tlck_mtx_unlock(&aadsp_gpr_lock);\n'
+            '\t\tlck_mtx_unlock(&aadsp_tx_lock);\n'
+            '\t\treturn false;\n'
+            '\t}\n',
+            '\tif (!sent) {\n'
+            '\t\tlck_mtx_lock(&aadsp_gpr_lock);\n'
+            '\t\tif (waited_token == token) { waited_token = 0; } /* 不误清同步等待者的 token */\n'
+            '\t\tlck_mtx_unlock(&aadsp_gpr_lock);\n'
+            '\t\tlck_mtx_unlock(&aadsp_tx_lock);\n'
+            '\t\tif (wait_ms > 0) { lck_mtx_unlock(&aadsp_sync_lock); }\n'
+            '\t\treturn false;\n'
+            '\t}\n')
+    replace('\tif (wait_ms == 0) {\n\t\tlck_mtx_unlock(&aadsp_tx_lock);\n\t\treturn true;\n\t}\n\n'
+            '\tuint64_t t0 = now_us();\n',
+            '\tif (wait_ms == 0) {\n\t\tlck_mtx_unlock(&aadsp_tx_lock);\n\t\treturn true;\n\t}\n\n'
+            '\t/* S1.5：发送已完成，进入等待前释放 tx 锁，让异步 OP_WRITE 可并发发送。 */\n'
+            '\tlck_mtx_unlock(&aadsp_tx_lock);\n\tuint64_t t0 = now_us();\n')
+    replace('\twaited_token = 0;\n\tlck_mtx_unlock(&aadsp_gpr_lock);\n'
+            '\tlck_mtx_unlock(&aadsp_tx_lock);\n\treturn ok;\n}\n',
+            '\twaited_token = 0;\n\tlck_mtx_unlock(&aadsp_gpr_lock);\n'
+            '\tlck_mtx_unlock(&aadsp_sync_lock);\n\treturn ok;\n}\n')
+    replace('\t\tsleep_ms(annibale_audio_reach_is_active() ? 1 : (glink_gpr_our_cid == 0 ? 5 : 20));\n',
+            '\t\t/* S1.5 自适应轮询：音频活跃或最近 1 秒有 GLINK RX 时 250us，否则保留 5/20ms 退避。 */\n'
+            '\t\tif (annibale_audio_reach_is_active() ||\n'
+            '\t\t    (aadsp_last_rx_us != 0 && now_us() - aadsp_last_rx_us < 1000000ULL)) {\n'
+            '\t\t\tsleep_us(250);\n'
+            '\t\t} else {\n'
+            '\t\t\tsleep_ms(glink_gpr_our_cid == 0 ? 5 : 20);\n'
+            '\t\t}\n')
+    return text
+
+
 def main():
     root = Path(sys.argv[1]).resolve()
     includes = {name: Path(__file__).with_name(name).read_text(encoding='utf-8')
@@ -258,7 +363,9 @@ def main():
     for tree in trees:
         directory = tree/'bsd/dev/annibale'
         for name, transform in [('annibale_audio_amp.c', transform_amp),
-                                ('annibale_audio_reach.c', transform_reach)]:
+                                ('annibale_audio_reach.c', transform_reach),
+                                ('annibale_mic.c', transform_mic),
+                                ('annibale_adsp.c', transform_adsp)]:
             path = directory/name
             before = path.read_text(encoding='utf-8')
             changes.append((path, before, transform(before)))

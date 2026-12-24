@@ -279,6 +279,21 @@ def bt_uart(text):
         "\twr(se + SE_UART_RX_STALE, 10 * 16);\n",
         "\twr(se + SE_UART_RX_STALE, peri ? 220 : 10 * 16);\n",
     )
+    # S3.2-④: 8 Mbps 走 PERI 时钟路径（annibale_bt_uart_peri.inc），不走通用 divider
+    text = replace_once(
+        text,
+        "\tif (baud != BT_BAUD && baud != BT_BAUD_HIGH) {\n"
+        "\t\tbt_say(\"bt: stop: uart: unsupported baud %u (supported: 115200, 3000000)\\n\", baud);\n"
+        "\t\treturn false;\n"
+        "\t}\n",
+        "\tif (baud == BT_BAUD_8M) {\n"
+        "\t\treturn annibale_bt_uart_set_baud_8m();\n"
+        "\t}\n"
+        "\tif (baud != BT_BAUD && baud != BT_BAUD_HIGH) {\n"
+        "\t\tbt_say(\"bt: stop: uart: unsupported baud %u (supported: 115200, 3000000)\\n\", baud);\n"
+        "\t\treturn false;\n"
+        "\t}\n",
+    )
     text = replace_once(
         text,
         "void\nannibale_bt_uart_flow_control(bool enabled)\n",
@@ -297,6 +312,11 @@ def bt_private(text):
         text,
         "#define BT_BAUD_HIGH            3000000u\n",
         "#define BT_BAUD_HIGH            3000000u\n#define BT_BAUD_8M              8000000u\n",
+    )
+    text = replace_once(
+        text,
+        "#define QCA_BAUDRATE_3000000    0x0e\n",
+        "#define QCA_BAUDRATE_3000000    0x0e\n#define QCA_BAUDRATE_8000000    0x15\n",
     )
     return replace_once(
         text,
@@ -364,6 +384,182 @@ def mhi_power_bt(text):
     return replace_once(text, old, new)
 
 
+def bt_ios(text):
+    """S3.2 的 bt=4 内核补丁（annibale_bt_ios.c）：
+
+    ② bt_ring_fill 增加 0x34 PERI 异步帧丢弃与 0x0edc 调试 ACL 过滤；
+    ③ bt_wake_locked 补 0xfd->0xfc ACK 等待（10 x 50 ms），serve 时同步 PERI 睡眠状态；
+    ④ bt_answer_vendor 放行 QCA 8 Mbps 波特率代码 0x15。
+    （① OP_QCA_LOGGING 在 annibale_bt_peri.inc 的 bt_peri_bringup 末尾。）
+    """
+    if "bt_ios_is_peri_async" in text:
+        return text
+    # 纯判定函数先落地，主机单测抽这两行即可复现判定表。
+    text = replace_once(
+        text,
+        "/*\n * Move bytes from SE14's receive buffer into bt_ring under bt_ring_lock, tracking H4 packet boundaries\n",
+        "/* S3.2: PERI 异步帧（0x34）与调试 ACL（handle 0x0edc）的判定，bt_ring_fill 共用。 */\n"
+        "static bool\n"
+        "bt_ios_is_peri_async(uint8_t b) { return b == 0x34; }\n"
+        "\n"
+        "static bool\n"
+        "bt_ios_acl_is_debug(uint16_t handle) { return handle == 0x0edc; }\n"
+        "\n"
+        "/*\n * Move bytes from SE14's receive buffer into bt_ring under bt_ring_lock, tracking H4 packet boundaries\n",
+    )
+    text = replace_once(
+        text,
+        "\tstatic uint32_t ibs_said;\n",
+        "\tstatic uint32_t ibs_said;\n"
+        "\tstatic bool h4_discard;\n"
+        "\tstatic uint32_t h4_handle_lo, h4_frame_start;\n",
+    )
+    text = replace_once(
+        text,
+        "\t\tif (h4_rem != 0) {\n"
+        "\t\t\tbt_ring[bt_ring_staged++ % BT_RING] = b;\n"
+        "\t\t\tif (--h4_rem == 0) {\n"
+        "\t\t\t\tbt_finish_wire_frame();\n"
+        "\t\t\t}\n"
+        "\t\t\tcontinue;\n"
+        "\t\t}\n",
+        "\t\tif (h4_rem != 0) {\n"
+        "\t\t\tif (!h4_discard) {\n"
+        "\t\t\t\tbt_ring[bt_ring_staged++ % BT_RING] = b;\n"
+        "\t\t\t}\n"
+        "\t\t\tif (--h4_rem == 0 && !h4_discard) {\n"
+        "\t\t\t\tbt_finish_wire_frame();\n"
+        "\t\t\t}\n"
+        "\t\t\tcontinue;\n"
+        "\t\t}\n",
+    )
+    text = replace_once(
+        text,
+        "\t\tif (h4_type != 0) {\n"
+        "\t\t\tbt_ring[bt_ring_staged++ % BT_RING] = b;\n",
+        "\t\tif (h4_type != 0) {\n"
+        "\t\t\tif (!h4_discard) {\n"
+        "\t\t\t\tbt_ring[bt_ring_staged++ % BT_RING] = b;\n"
+        "\t\t\t}\n",
+    )
+    text = replace_once(
+        text,
+        "\t\t\tif (h4_type == 0x04 && h4_hdr_pos == 2) {\n"
+        "\t\t\t\th4_rem = b;\n"
+        "\t\t\t\th4_type = 0;\n"
+        "\t\t\t} else if (h4_type == 0x02 && h4_hdr_pos == 3) {\n"
+        "\t\t\t\th4_len_lo = b;\n"
+        "\t\t\t} else if (h4_type == 0x02 && h4_hdr_pos == 4) {\n"
+        "\t\t\t\th4_rem = h4_len_lo | ((uint32_t)b << 8);\n"
+        "\t\t\t\th4_type = 0;\n"
+        "\t\t\t} else if (h4_type == 0x03 && h4_hdr_pos == 3) {\n"
+        "\t\t\t\th4_rem = b;\n"
+        "\t\t\t\th4_type = 0;\n"
+        "\t\t\t}\n"
+        "\t\t\tif (h4_type == 0 && h4_rem == 0) {\n"
+        "\t\t\t\tbt_finish_wire_frame();\n"
+        "\t\t\t}\n",
+        "\t\t\tif (h4_type == 0x02 && h4_hdr_pos == 1) {\n"
+        "\t\t\t\th4_handle_lo = b;\n"
+        "\t\t\t} else if (h4_type == 0x02 && h4_hdr_pos == 2 &&\n"
+        "\t\t\t    bt_ios_acl_is_debug((uint16_t)(h4_handle_lo | ((uint32_t)b << 8)))) {\n"
+        "\t\t\t\tbt_ring_staged = h4_frame_start;\n"
+        "\t\t\t\th4_discard = true;\n"
+        "\t\t\t}\n"
+        "\t\t\tif (h4_type == 0x04 && h4_hdr_pos == 2) {\n"
+        "\t\t\t\th4_rem = b;\n"
+        "\t\t\t\th4_type = 0;\n"
+        "\t\t\t} else if (h4_type == 0x02 && h4_hdr_pos == 3) {\n"
+        "\t\t\t\th4_len_lo = b;\n"
+        "\t\t\t} else if (h4_type == 0x02 && h4_hdr_pos == 4) {\n"
+        "\t\t\t\th4_rem = h4_len_lo | ((uint32_t)b << 8);\n"
+        "\t\t\t\th4_type = 0;\n"
+        "\t\t\t} else if (h4_type == 0x03 && h4_hdr_pos == 3) {\n"
+        "\t\t\t\th4_rem = b;\n"
+        "\t\t\t\th4_type = 0;\n"
+        "\t\t\t} else if (bt_ios_is_peri_async(h4_type) && h4_hdr_pos == 3) {\n"
+        "\t\t\t\th4_rem = b;\n"
+        "\t\t\t\th4_type = 0;\n"
+        "\t\t\t}\n"
+        "\t\t\tif (h4_type == 0 && h4_rem == 0) {\n"
+        "\t\t\t\tif (!h4_discard) {\n"
+        "\t\t\t\t\tbt_finish_wire_frame();\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\th4_discard = false;\n"
+        "\t\t\t}\n",
+    )
+    text = replace_once(
+        text,
+        "\t\tif (b == 0x04 || b == 0x02 || b == 0x03) {\n"
+        "\t\t\tbt_ring[bt_ring_staged++ % BT_RING] = b;\n"
+        "\t\t\th4_type = b;\n"
+        "\t\t\th4_hdr_pos = 0;\n"
+        "\t\t\tcontinue;\n"
+        "\t\t}\n",
+        "\t\tif (b == 0x04 || b == 0x02 || b == 0x03 || bt_ios_is_peri_async(b)) {\n"
+        "\t\t\th4_frame_start = bt_ring_staged;\n"
+        "\t\t\th4_discard = bt_ios_is_peri_async(b);\n"
+        "\t\t\tif (!h4_discard) {\n"
+        "\t\t\t\tbt_ring[bt_ring_staged++ % BT_RING] = b;\n"
+        "\t\t\t}\n"
+        "\t\t\th4_type = b;\n"
+        "\t\t\th4_hdr_pos = 0;\n"
+        "\t\t\tcontinue;\n"
+        "\t\t}\n",
+    )
+    # ③ 休眠唤醒必须等芯片的 0xfc ACK（最多 10 次 x 50 ms），不能发完就当醒了。
+    text = replace_once(
+        text,
+        "bt_wake_locked(void)\n"
+        "{\n"
+        "\tif (bt_ibs_asleep) {\n"
+        "\t\tuint8_t wake = IBS_WAKE_IND;\n"
+        "\n"
+        "\t\tbt_ibs_asleep = false;\n"
+        "\t\t(void)annibale_bt_uart_write(&wake, 1);\n"
+        "\t}\n"
+        "}\n",
+        "bt_wake_locked(void)\n"
+        "{\n"
+        "\t/* 调用方持 bt_ring_lock：等待期间靠 bt_ring_fill 处理迟到的 ACK，\n"
+        "\t * 其在包边界见到 0xfc（或芯片反向唤醒 0xfd）会把 bt_ibs_asleep 清掉。 */\n"
+        "\tfor (unsigned attempt = 0; bt_ibs_asleep && attempt < 10; attempt++) {\n"
+        "\t\tuint8_t wake = IBS_WAKE_IND;\n"
+        "\n"
+        "\t\t(void)annibale_bt_uart_write(&wake, 1);\n"
+        "\t\tms(50);\n"
+        "\t\tbt_ring_fill();\n"
+        "\t}\n"
+        "}\n",
+    )
+    # ④ 放行 8 Mbps（QCA 代码 0x15），与 PERI 的 8 Mbps 时钟路径对齐。
+    text = replace_once(
+        text,
+        "\t\tif (n != 5 || (packet[4] != QCA_BAUDRATE_115200 && packet[4] != QCA_BAUDRATE_3000000)) {\n"
+        "\t\t\treturn -EINVAL;\n"
+        "\t\t}\n"
+        "\t\tuint32_t baud = packet[4] == QCA_BAUDRATE_3000000 ? BT_BAUD_HIGH : BT_BAUD;\n",
+        "\t\tif (n != 5 || (packet[4] != QCA_BAUDRATE_115200 && packet[4] != QCA_BAUDRATE_3000000 &&\n"
+        "\t\t    packet[4] != QCA_BAUDRATE_8000000)) {\n"
+        "\t\t\treturn -EINVAL;\n"
+        "\t\t}\n"
+        "\t\tuint32_t baud = packet[4] == QCA_BAUDRATE_8000000 ? BT_BAUD_8M :\n"
+        "\t\t    packet[4] == QCA_BAUDRATE_3000000 ? BT_BAUD_HIGH : BT_BAUD;\n",
+    )
+    # serve 交接时把 PERI 侧的睡眠状态同步过来，避免刚醒就被误判仍睡。
+    text = replace_once(
+        text,
+        "\tlck_mtx_lock(bt_ring_lock);\n"
+        "\tbt_ring_fill();\n"
+        "\t__atomic_store_n(&bt_serving, 1, __ATOMIC_RELEASE);\n",
+        "\tlck_mtx_lock(bt_ring_lock);\n"
+        "\t{ extern bool annibale_bt_peri_ibs_sleeping(void); bt_ibs_asleep = annibale_bt_peri_ibs_sleeping(); }\n"
+        "\tbt_ring_fill();\n"
+        "\t__atomic_store_n(&bt_serving, 1, __ATOMIC_RELEASE);\n",
+    )
+    return text
+
+
 def apply_tree(root):
     root = Path(root)
     changes = []
@@ -388,6 +584,7 @@ def apply_tree(root):
             ("bsd/dev/annibale/annibale_bt_hci.c", bt_hci),
             ("bsd/dev/annibale/annibale_bt_uart.c", bt_uart),
             ("bsd/dev/annibale/annibale_bt_private.h", bt_private),
+            ("bsd/dev/annibale/annibale_bt_ios.c", bt_ios),
             ("bsd/dev/mhi/mhi_pcie_power.c", mhi_power_bt),
         ):
             path = base / rel

@@ -53,6 +53,14 @@ def main():
         "tx release must free the allocation base, not the frame offset"
     assert "nwk_nw_control_put(&b, U_C_ATTR_KEY_SEQUENCE" not in sta, \
         "key install must omit an empty KEY_SEQUENCE attr (CCMP validation requires NULL or 6 bytes)"
+    # S3.1: 动态信道表优先 + 静态回退补 5720；已关联/扫描的 bss 噪声底填 -95。
+    assert "nw_wifi_channels_get(dyn" in sta, "u_ops_channels must query the dynamic channel table first"
+    assert "NW_CHAN_NO_IR" in sta and "ANNIBALE_STA_CHANNEL_PASSIVE" in sta, \
+        "dynamic channels must map NO_IR to passive"
+    assert "5720" in sta, "static channel fallback must include 5720 MHz"
+    assert "static const uint16_t freqs[]" in sta, "static channel fallback must remain"
+    assert sta.count("bss.noise = -95;") == 2, \
+        "heard and joined bss must both carry the conservative -95 noise floor"
     print("PASS stage-3a link anchors, board calls and reverted-anchor rejection")
 
 

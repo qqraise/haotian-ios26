@@ -247,6 +247,14 @@ annibale_bt_uart_write(const uint8_t *d, uint32_t n)
 			strcat(order, "hci-reset ");
 			return true;
 		}
+		if (op == 0xfc17u) {
+			/* S3.2-①: OP_QCA_LOGGING 关闭固件 ACL 调试日志 {0x14,0x00} */
+			uint8_t params[1] = { 0 };
+			assert(n == 6 && d[4] == 0x14 && d[5] == 0x00);
+			push_cc(op, params, sizeof(params));
+			strcat(order, "logging-off ");
+			return true;
+		}
 		if (op == 0x1001u) {
 			uint8_t params[9] = { 0, 14, 0xab, 0x80, 14, 0x1d, 0, 0, 0 };
 			push_cc(op, params, sizeof(params));
@@ -353,7 +361,7 @@ def main():
         for expected in ("peri-config", "wake", "getver", "rfr-hold", "baud-cmd", "baud8m", "rfr-auto", "arbitrate",
                          "download-peri", "peri-reset", "tme-select", "download-tmel",
                          "activate", "edl-getver", "hci-download", "hci-reset",
-                         "read-local-ver", "read-bdaddr", "le-scan-on", "le-scan-off"):
+                         "logging-off", "read-local-ver", "read-bdaddr", "le-scan-on", "le-scan-off"):
             assert expected in order, (expected, order)
         assert lines[2].endswith("baud 8000000"), lines
         assert lines[3] == "done", lines

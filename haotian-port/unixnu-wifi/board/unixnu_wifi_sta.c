@@ -347,6 +347,8 @@ u_ops_heard(void (*each)(const struct annibale_sta_bss *bss, void *context), voi
 			continue;
 		}
 		bzero(&bss, sizeof(bss));
+		/* S3.1：组件不报噪声底，给一个保守的已知值，让上层能算 SNR（而非 unknown）。 */
+		bss.noise = -95;
 		memcpy(bss.bssid, info.bssid, sizeof(bss.bssid));
 		bss.ssid_length = info.ssid_len > sizeof(bss.ssid) ? sizeof(bss.ssid) : info.ssid_len;
 		memcpy(bss.ssid, info.ssid, bss.ssid_length);
@@ -1413,6 +1415,8 @@ u_ops_state(struct annibale_sta_state *state)
 		memcpy(state->bss.ssid, st.ssid, state->bss.ssid_length);
 		state->bss.frequency = (uint16_t)st.freq_mhz;
 		state->bss.rssi = st.signal_dbm;
+		/* S3.1：同上，已关联时给保守噪声底，避免 NOISE 请求恒 ENXIO。 */
+		state->bss.noise = -95;
 	}
 	state->tx_mbps = st.tx_rate_100kbps / 10000u;
 	state->last_error = st.result;
@@ -1421,10 +1425,39 @@ u_ops_state(struct annibale_sta_state *state)
 static unsigned
 u_ops_channels(struct annibale_sta_channel *channels, unsigned most)
 {
+	/* S3.1：优先用组件的动态信道表（跟随固件监管域），取不到才回退静态表。
+	 * 静态表补齐 5720 MHz（UNII-2E 开放信道，旧表在 5700 与 5745 之间漏了它）。 */
+	struct nw_wifi_channel dyn[NW_WIFI_CHANNELS_MAX];
+	char alpha2[4];
+	int got = nw_wifi_channels_get(dyn, NW_WIFI_CHANNELS_MAX, alpha2);
+
+	if (got > 0) {
+		unsigned n = 0;
+
+		for (int i = 0; i < got && n < most; i++) {
+			unsigned flags = 0;
+
+			if (dyn[i].flags & NW_CHAN_DISABLED) {
+				continue;
+			}
+			if (dyn[i].flags & NW_CHAN_NO_IR) {
+				flags |= ANNIBALE_STA_CHANNEL_PASSIVE;
+			}
+			if (dyn[i].flags & NW_CHAN_RADAR) {
+				flags |= ANNIBALE_STA_CHANNEL_RADAR;
+			}
+			channels[n].frequency = (uint16_t)dyn[i].freq_mhz;
+			channels[n].flags = flags;
+			n++;
+		}
+		if (n != 0) {
+			return n;
+		}
+	}
 	static const uint16_t freqs[] = {
 		2412, 2417, 2422, 2427, 2432, 2437, 2442, 2447, 2452, 2457, 2462, 2467, 2472,
 		5180, 5200, 5220, 5240, 5260, 5280, 5300, 5320, 5500, 5520, 5540, 5560,
-		5580, 5600, 5620, 5640, 5660, 5680, 5700, 5745, 5765, 5785, 5805, 5825,
+		5580, 5600, 5620, 5640, 5660, 5680, 5700, 5720, 5745, 5765, 5785, 5805, 5825,
 	};
 	unsigned n = sizeof(freqs) / sizeof(freqs[0]);
 

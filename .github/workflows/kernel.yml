@@ -163,6 +163,11 @@ jobs:
           python3 haotian-port/display-safety/test_safety.py work/kernel
           python3 haotian-port/display-safety/apply_kernel.py work/kernel
 
+      - name: DPU QSEED3LITE upscale (S1.3; default fb_dpu_scale=0, K90 downscale unchanged)
+        run: |
+          python3 haotian-port/display-dpu-scale/apply_kernel.py work/kernel
+          python3 haotian-port/display-dpu-scale/test_dpu_scale.py work/kernel
+
       - name: SSC samples and PEACH (WCN7860) Wi-Fi
         run: |
           python3 haotian-port/sensor-wifi/test_apply_kernel.py
@@ -204,11 +209,19 @@ jobs:
           python3 haotian-port/bluetooth/apply_kernel.py work/kernel
           python3 haotian-port/bluetooth/test_apply_kernel.py work/kernel
           python3 haotian-port/bluetooth/test_peri.py work/kernel
+          python3 haotian-port/bluetooth/test_bluetooth_userspace.py
 
       - name: Keep the K90 motor driver off haotian's PMIC
         run: |
           python3 haotian-port/haptics/apply_kernel.py work/kernel
           python3 haotian-port/haptics/test_apply_kernel.py work/kernel
+
+      - name: BlastDoor sandbox CHECK + VM OOM guard + GPU DCVS + PSCI CL5 grace (Stage 1)
+        run: |
+          python3 haotian-port/sandbox-blastdoor/apply_kernel.py work/kernel
+          python3 haotian-port/vm-oom-guard/apply_kernel.py work/kernel
+          python3 haotian-port/gpu-dcvs/apply_kernel.py work/kernel
+          python3 haotian-port/psci-tune/apply_kernel.py work/kernel
 
       - name: UniXNU haotian board inputs (stage 2a; no component link)
         run: |
@@ -226,6 +239,20 @@ jobs:
 
       - name: launchd job selection (host only; the RAM disk is built locally)
         run: python3 haotian-port/launchd-jobs/test_restore_jobs.py
+
+      - name: Stage 1 host-only transforms (S1.1-S1.6, host tests only)
+        run: |
+          python3 haotian-port/audio/test_mic_gate.py work/kernel
+          python3 haotian-port/audio/test_adsp_poll.py work/kernel
+          python3 haotian-port/sandbox-blastdoor/test_apply_kernel.py work/kernel
+          python3 haotian-port/display-dpu-scale/test_dpu_scale.py work/kernel
+          python3 haotian-port/vm-oom-guard/test_vm_oom_guard.py work/kernel
+          python3 haotian-port/gpu-dcvs/test_apply_kernel.py work/kernel
+          python3 haotian-port/psci-tune/test_apply_kernel.py work/kernel
+          python3 haotian-port/driver-bringup/test_battery_egpio.py work/kernel
+
+      - name: annibale GPU input hard preflight (zap ELF32 + AIR arm64e, missing fails)
+        run: python3 haotian-port/build-preflight/test_gpu_inputs.py
 
       - name: deps stage1（依赖源码 + iPhoneOS SDK）
         run: |

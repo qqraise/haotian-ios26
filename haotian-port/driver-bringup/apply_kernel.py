@@ -51,6 +51,11 @@ def transform(text):
     replace('\tdelay_for_interval(SAMPLE_GAP_MS, NSEC_PER_MSEC);\n',
             '\tif (haotian_battery_readonly) { haotian_battery_sleep_ms(SAMPLE_GAP_MS); }\n'
             '\telse { delay_for_interval(SAMPLE_GAP_MS, NSEC_PER_MSEC); }\n')
+    # S1.6③ 核查结论（2026-12-25）：固定上游 annibale_battery.c 无 EGPIO 兜底锚点——
+    # 全文无 "EGPIO"、无 "(1u << 11)" 判断，saved_cfg/input_cfg 的推导在 212/940/1067 行，
+    # 方案设想的 "if (cfg & (1u<<11)) cfg |= (1u<<12)" 无对应原行可挂；样本结束已统一恢复
+    # GPIO_CFG/GPIO_IO（961-964 行），"每读一字恢复" 需重构 gauge_word() 循环，不做最小锚定。
+    # 两项均跳过且不改输出，依据见 test_battery_egpio.py；若上游后续出现该模式，测试会先失败提示补做。
     replace('\tbattery_trace_boot();\n',
             '\tuint32_t readonly = 0;\n'
             '\tPE_parse_boot_argn("battery_readonly", &readonly, sizeof(readonly));\n'

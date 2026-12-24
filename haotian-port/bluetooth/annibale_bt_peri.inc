@@ -772,6 +772,17 @@ bt_peri_bringup(bool full, uint8_t addr_out[6], char *nvm_used, size_t nvm_size,
 	for (unsigned i = 0; i < 6; i++) {
 		addr_out[i] = ev[12 - i];
 	}
+	/* S3.2-①: 关固件 ACL 调试日志（OP_QCA_LOGGING 0xfc17 {0x14,0x00}）。
+	 * bluetoothd 接管后调试 ACL 会污染 H4 流；发失败只记日志不回滚已完成的 bring-up。 */
+	{
+		static const uint8_t logging_off[] = { 0x01, 0x17, 0xfc, 0x02, 0x14, 0x00 };
+
+		if (!bt_peri_send(logging_off, sizeof(logging_off))) {
+			bt_say("bt: QCA_LOGGING off (0xfc17) not sent (non-fatal)\n");
+		} else {
+			bt_say("bt: QCA_LOGGING off (0xfc17) sent\n");
+		}
+	}
 	bt_peri_wake();
 	if (rom_patch_out) {
 		*rom_patch_out = rom_patch;
@@ -817,4 +828,11 @@ bt_peri_run(uint32_t steps)
 	    "manufacturer %#x, %u LE devices in %u s\n", chip.rom_ver, chip.board, nvm_used,
 	    addr[0], addr[1], addr[2], addr[3], addr[4], addr[5], manufacturer, devices, SCAN_SECONDS);
 	return true;
+}
+
+/* S3.2-③: bt=4 交接时供 annibale_bt_ios_serve 同步 IBS 睡眠状态。 */
+bool
+annibale_bt_peri_ibs_sleeping(void)
+{
+	return bt_peri_ibs_sleeping;
 }

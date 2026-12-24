@@ -153,6 +153,68 @@ unixnu_wifi_board_mac(uint8_t out[6])
 	return 0;
 }
 
+/* S3.1 门控 helper（对应 apply_peach.py 的 ath12k 锚点变换）。
+ * 缺省值一律保持已验证的 WPA2-PSK 路径不变；只有显式 boot-arg 才改行为：
+ *   wifi_hwmode=0       跳过 DBS 硬件模式设置（缺省 1：保持原 DBS 调用）
+ *   wifi_skip_staps=1   跳过 STA 省电参数下发（缺省 0）
+ *   wifi_vdev_ac=0/1/2  5 GHz 的 EHT 降级（缺省 99：不降级）
+ *   wifi_passive_clear=1 清 STA passive/radar 并在 UNII-2E 切 US（缺省 0）
+ *   wifi_qdss=1         QDSS 配置缺失时用内置 etb_lp 回退（缺省 0：保持返回 0） */
+int
+haotian_wifi_hw_mode(void)
+{
+	uint32_t v = 1;
+
+	if (PE_parse_boot_argn("wifi_hwmode", &v, sizeof(v))) {
+		return v == 0 ? 0 : 1;
+	}
+	return 1;
+}
+
+int
+haotian_wifi_skip_sta_ps(void)
+{
+	uint32_t v = 0;
+
+	if (PE_parse_boot_argn("wifi_skip_staps", &v, sizeof(v))) {
+		return v != 0;
+	}
+	return 0;
+}
+
+int
+haotian_wifi_vdev_ac(void)
+{
+	uint32_t v = 99;
+
+	if (PE_parse_boot_argn("wifi_vdev_ac", &v, sizeof(v)) && v <= 2) {
+		return (int)v;
+	}
+	return 99;
+}
+
+int
+haotian_wifi_passive_clear(void)
+{
+	uint32_t v = 0;
+
+	if (PE_parse_boot_argn("wifi_passive_clear", &v, sizeof(v))) {
+		return v != 0;
+	}
+	return 0;
+}
+
+int
+haotian_wifi_qdss(void)
+{
+	uint32_t v = 0;
+
+	if (PE_parse_boot_argn("wifi_qdss", &v, sizeof(v))) {
+		return v != 0;
+	}
+	return 0;
+}
+
 static void
 u_sleep_ms(unsigned int ms)
 {

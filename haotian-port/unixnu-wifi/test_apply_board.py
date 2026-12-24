@@ -23,7 +23,13 @@ def main():
                    "mhi_pcie_radio_memory(U_HOST_POOL_SIZE", "u_host_mem_va",
                    "U_HOST_POOL_SIZE 0xb05000ULL",
                    'PE_parse_boot_arg_str("wifi_mac"', "wlan_mac.bin",
-                   "u_prepare_board_mac", "unixnu_wifi_board_mac"):
+                   "u_prepare_board_mac", "unixnu_wifi_board_mac",
+                   # S3.1 门控 helper（缺省值保持原行为）
+                   "haotian_wifi_hw_mode", '"wifi_hwmode"',
+                   "haotian_wifi_skip_sta_ps", '"wifi_skip_staps"',
+                   "haotian_wifi_vdev_ac", '"wifi_vdev_ac"',
+                   "haotian_wifi_passive_clear", '"wifi_passive_clear"',
+                   "haotian_wifi_qdss", '"wifi_qdss"'):
         assert anchor in board, f"board source lacks {anchor}"
     # The board must not hand physical windows/cards to the old power-up or
     # firmware paths: mhi_pcie_power_up()/mhi_pcie_firmware() expect mapped
@@ -51,6 +57,41 @@ def main():
         assert marker in apply_board.MHI_FW_EXTRA, f"stage-1 SMMU wrapper lacks {marker}"
     assert "smmu_pass(uint16_t stream)" in apply_board.MHI_FW_ANCHOR or \
         "SMR_VALID | stream" in apply_board.MHI_FW_ANCHOR
+    # S3.1-3: LTR/L1.2 helper 与调用点、hot_rst 后恢复（wifi_ltr 门控，缺省不动）。
+    for marker in ("wifi_ltr", "0x40960000", "dm_core + 0x98u", "conf + 0x98u",
+                   "dm_core + 0x184u", "conf + 0x204u", "(1u << 10)"):
+        assert marker in apply_board.LTR_HELPER, f"LTR helper lacks {marker}"
+    assert "haotian_wifi_ltr_apply();" in apply_board.LTR_CALL_NEW
+    assert "BAR0 assigned" in apply_board.LTR_CALL_ANCHOR
+    assert "haotian_wifi_ltr_apply();" in apply_board.HOT_RST_NEW
+    assert apply_board.HOT_RST_ANCHOR in apply_board.HOT_RST_NEW
+    # S3.1-4: annibale_apple80211.c 样本变换（每锚点缺失/二次应用必败）。
+    ap_sample = "\n".join((
+        apply_board.AP_INCLUDE_ANCHOR, apply_board.AP_ELEMENTS_ANCHOR,
+        apply_board.AP_ASSERT_ANCHOR + " offsetof(struct apple80211_scan_result, elements) == 0x8c);\n",
+        apply_board.AP_SNR_ANCHOR, apply_board.AP_RSSI_ANCHOR,
+        apply_board.AP_TAG_ANCHOR, apply_board.AP_COUNTRY_ANCHOR,
+        apply_board.AP_SET22_ANCHOR))
+    ap_patched = apply_board.patch_apple80211(ap_sample)
+    assert "elements[2048]" in ap_patched and "== 2188" in ap_patched
+    assert "wifi_rssi_threshold()" in ap_patched and "cached = -95;" in ap_patched
+    assert "0x88c" in ap_patched and "caller_tag" in ap_patched
+    assert ap_patched.index("caller_tag") < ap_patched.index("bzero(result, sizeof(*result));") < \
+        ap_patched.index("memcpy((char *)result + 0x88c")
+    assert "nw_wifi_country_get(cc);" in ap_patched
+    assert "case 29:" in ap_patched and "case 90:" in ap_patched
+    assert "SCANCACHE_CLEAR" in ap_patched and "bzero(result_readers" in ap_patched
+    for bad in (ap_patched,) + tuple(
+            ap_sample.replace(anchor, "", 1) for anchor in (
+                apply_board.AP_INCLUDE_ANCHOR, apply_board.AP_ELEMENTS_ANCHOR,
+                apply_board.AP_ASSERT_ANCHOR, apply_board.AP_SNR_ANCHOR,
+                apply_board.AP_RSSI_ANCHOR, apply_board.AP_TAG_ANCHOR,
+                apply_board.AP_COUNTRY_ANCHOR, apply_board.AP_SET22_ANCHOR)):
+        try:
+            apply_board.patch_apple80211(bad)
+            raise AssertionError("bad apple80211 sample was accepted")
+        except ValueError:
+            pass
 
     # Reverting an anchor must fail: replace_once refuses a missing or duplicated anchor.
     try:
