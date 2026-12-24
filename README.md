@@ -28,6 +28,8 @@
 | `haotian-port/` | 主工作区：自研驱动源码、构建与上机工具、各主题证据 |
 | `haotian-port/persist-var/` | 加载器源码（`loader/`）、payload 构建脚本、`/private/var` 持久化 |
 | `haotian-port/launchd-jobs/` | RAM 盘构建（`build_ramdisk.py`）与 560 个按需服务恢复 |
+| `haotian-port/build-preflight/` | annibale GPU 输入硬检查（zap／AIR 架构）与构建前置测试 |
+| `haotian-port/acceptance/` | 上机验收判据模板与 P0.4 待用户确认清单 |
 | `haotian-port/audio/` | CS35L43 喇叭（TDM lane 1／GPIO124）、音频身份、测试音 |
 | `haotian-port/unixnu-wifi/` | 完整 UniXNU Ath12kWifi 栈（当前正式 Wi-Fi 路线） |
 | `haotian-port/wifi-peach-20261215/`、`wifi-mainline/`、`sensor-wifi/` | 内核补丁链的中间步骤（CI 线性链引用，保留） |
@@ -53,6 +55,8 @@
 | 内存图怎么来的 | `haotian-port/uefi-memory-map.md` |
 | 面板 init 序列 | `haotian-port/panel-init-sequence.md` |
 | 与最成熟移植专案（annibale）的差距 | `STATUS.md` 差距盘点、`haotian-port/upstream-flows.md`、`haotian-port/REVIEW-haotian-hakios-20261224.md` |
+| 参考 haotian-hakios 的后续优化建议 | `haotian-port/OPTIMIZATION-haotian-hakios-20261224.md` |
+| 基于 `haotian/dada-network@3a1cf60` 的代码级优化方案与步骤 | `haotian-port/DADA-NETWORK-OPTIMIZATION-PLAN-20261225.md` |
 | 整机普查与开工清单 | `haotian-hw-inventory.md`、`haotian-iOS26-移植准备清单.md`、`haotian-整合调研报告.md` |
 
 ## 不在仓库里的东西

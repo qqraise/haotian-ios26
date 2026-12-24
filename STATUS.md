@@ -15,6 +15,7 @@
 | C1 身份 `v57` | **实机日志通过（180 s）** | `identity v57`／`V57AP`／`Darwin 25.6.0 iPhone18,3`、`Misconfigured` 0 次、B3 测试音正常；UI 目视截图可补。见 [c1-v57-run2.md](haotian-port/persist-var/evidence/20261224/c1-v57-run2.md) |
 | C2 感测器 | **实机日志通过（60 s）** | 本机 508 档设定／校准树经 `build_ramdisk.py --sensors-dir` 打入 RAM 盘；SUID `registry`/`accel`/`ambient_light`/`proximity` 均 `count=1`，收到 accel／ALS／proximity 事件，`input26` dispatch；`android_restored: true`。残留 `apps_std` ext 33（ftrunc/frename）ENOSYS 非阻塞。见 [c2-sensor-success.md](haotian-port/sensors/evidence/20261224/c2-sensor-success.md) |
 | 触控拖曳／绘图／截图 | **已确认**（B2 内） | 回归时再开 `haotian_input_trace=1` |
+| P0 工程加固 | **主机测试通过**（2026-12-24） | P0.1 GPU 输入硬检查（RAM 盘/载荷缺 `gen80000_zap.mbn` 或非 arm64e `libannibaleair.dylib` 即失败；`lipo -archs`/`otool -D` 交叉核对）；P0.2 `/private/var` 写满判读入 `ROOTCAUSE` 与监控说明；P0.3 staging 目录显式 `0755` 并加 `umask 077` 测试；P0.4 判据模板见 [acceptance/README.md](haotian-port/acceptance/README.md)（铃声听感用户反馈手动预览无声、未通过，待单变因诊断轮；C1 截图/C2 外观/Metal 验收待用户+实机）。见 [p0-engineering.md](haotian-port/build-preflight/evidence/20261224/p0-engineering.md) |
 | 振动／相机／行动网路／影片硬解 | **未做** | 各为独立移植工作，开工前先写方案 |
 
 ## 二、关键验证产物（SHA256 前 8 码）
@@ -72,10 +73,20 @@
 
 ### 工程流程差距（`upstream-flows.md` 结论仍适用）
 
-1. **loader 执行期日志**：dada 的 loader 在内核运行期间持续服务 USB（每 4 s 抓 1 MB ring）；我们旧 loader `result` 阻塞，wedge 即丢日志——迭代速度最大瓶颈。
+1. **loader 执行期日志**：已实现运行期持续 USB `oem log`（`boot_autolock_monitor.py` 的 `compose_live_log`）；剩余缺口仅 core 0／瞬时 PMIC 复位时无 NVRAM 持久化 panic ring，及默认 `--fingerprint` 仍为过时值（上机必须显式传 `f61fa44841707782`）。
 2. **差异上传**：dada `oem dsu patch` 每次只传变化的 1 MB 片；我们每次重打整 payload。
-3. **构建产物固化**：B4 最终核心 `95da499c…` 只留 `.tmp`、换机器即丢；应把构建流程（含 `mc_ce_arm64.c` clobber 修补）正式化进 CI，让验证过的核心可复现。
-4. **测试覆盖**：`minicrypto` clobber 这类「本地编译才炸」的问题，应有能拦住的 CI 检查。
+3. **构建产物固化**：`kernel.yml` 已接入 UniXNU 3 阶段链接与 minicrypto 补丁，B4 核心可复现流水线已通；剩余缺口是 `mc_ce_arm64.c` 其余向量函数 clobber 未补全（见 `build-preflight/evidence/20261225/mcce-clobber-audit.md` 逐函数清单）与 post-build 二进制门禁未建。
+4. **测试覆盖**：已新增 `.github/workflows/check.yml`（push/PR 在 Ubuntu 跑 §6 主机测试＋`test_apply_minicrypto`＋Stage 1 结构测试）与 `build-preflight/verify_kernel_gates.py` 静态门禁，2026-12-25 本地全部通过（Ubuntu 首跑待验证）。
+
+### 2026-12-25 基于 `haotian/dada-network@3a1cf60` 的主机侧优化（证据级：主机测试）
+
+总方案见 [DADA-NETWORK-OPTIMIZATION-PLAN-20261225.md](haotian-port/DADA-NETWORK-OPTIMIZATION-PLAN-20261225.md)。本轮全部为**主机测试级**，未编译内核、未上机：
+
+- **Stage 0**：`build_ramdisk.py` 新增 `--audio-hal builtin`（S0.1 停用整目录遮蔽的对照开关）、`--patch-tcs3720-als`（S0.3 四键覆写）；`SKELETON` 与 `init_mount.inc` 补 `annibale-pipeharvest`/`annibale-nircache`，`var.skel` 缓冲扩至 32 KiB（S0.4/S1.6④）；`restore_jobs.py` 的 `sanitize_job` 四项治理＋`--identity v57`（S0.5）。S0.1/S0.2 的实机实验待 RAM 盘/载荷输入到位后单变量执行。
+- **Stage 1**：S1.1 麦克风门控（禁触 `GPIO182/183`）、S1.2 BlastDoor 沙盒应答、S1.3 QSEED3LITE 上采样、S1.4 VMGO/OOM 防护、S1.5 ADSP 轮询与锁拆分、S1.6 GPU DCVS/PSCI 宽限均已写入各 `apply_kernel.py` 并接进 `kernel.yml` 编译链；S1.6③ 电池 EGPIO 经核查无锚点，只加守卫测试未盲改。
+- **Stage 2**：`check.yml`＋`verify_kernel_gates.py`；`mc_ce_arm64.c` 核查确认 AES/pmull/SHA-256 clobber 仍缺，补丁待排期。
+- **Stage 3**：Wi-Fi 纳入 `0005-single-pdev-regulatory.patch`、DBS/5GHz/P21 门控项、LTR/L1.2 最小版；蓝牙四项 PERI 小补丁、`restore_jobs --enable-bluetooth`、`bluetool.c`、`extract_bluetoothd.py`（蓝牙用例暂在 `bluetooth/test_bluetooth_userspace.py`，待合并进 `test_restore_jobs.py`）。默认全关，WPA2 基线不变。
+- **Stage 4/5**：振动与麦克风独立方案、基带 M0 只读审计方案与干跑脚本已落盘（`haptics/PLAN-CS40L26A-20261225.md`、`mic/PLAN-WCD9395-20261225.md`、`modem/PLAN-M0-AUDIT-20261225.md`），均未启用、未解禁 `modem=`。
 
 ### 建议顺序
 

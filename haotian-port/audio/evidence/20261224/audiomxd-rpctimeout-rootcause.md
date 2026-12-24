@@ -64,7 +64,7 @@ run1 的 `audiomxd[69]` 于 15:40:17 UTC 终止、`[489]` 随即重启（启动�
 ## 下一步（单变量）
 
 1. 交互轮：audiomxd 重启后（启动约 100 s 后）点试听，验证健康 audiomxd 能否产生 PCM（区分「audiomxd 挂起致无声」与「会话路径本身坏」）。
-2. 若需定 airplayd↔endpointmanager 因果：取 `endpointmanager.xpc` 服务定义（launchd plist）与其宿主进程；或临时禁用 airplayd（launchd plist 移除）后观察 audiomxd 是否不再被 RPCTimeout——属配置实验，须先给用户方案。
+2. 若需定 airplayd↔endpointmanager 因果：**已核对 stock launchd.plist（690 个 LaunchDaemon）：`com.apple.coremedia.endpointmanager.xpc` 的宿主就是 `com.apple.airplayd`**；`com.apple.coremedia.routediscoverer.xpc` 宿主是 `com.apple.audiomxd` 自己（另见 `ringer-diag-run1.md` 核对补记）。下一步做临时禁用 airplayd（launchd plist 移除）配置实验，观察 audiomxd 是否不再被 RPCTimeout——属配置实验，须先给用户方案。
 3. 铃声侧长期修复方向待 1 的结果定：若健康 audiomxd 仍零 PCM，则缺口在更上层（Preferences→CoreAudio 会话建立）。
 
 ## 产物清单

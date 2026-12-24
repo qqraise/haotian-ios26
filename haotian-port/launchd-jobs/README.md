@@ -51,6 +51,14 @@ python3 haotian-port/launchd-jobs/build_ramdisk.py \
 
 要同时放入 Wi-Fi / 蓝牙固件，加 `--fw-dir 固件目录 --cmdline "最终内核参数"`，见 [Wi-Fi 说明](../wifi-peach-20261215/README.md)。
 
+### GPU 输入硬检查（P0.1）
+
+每次打包后、写输出前，`build_ramdisk.py` 会用 `haotian-port/build-preflight/gpu_inputs.py`
+读回输出盘并硬检查 annibale 栈必需的两份输入：`/fw/gen80000_zap.mbn`（ELF32、非空）与
+`/lib/libannibaleair.dylib`（thin arm64e Mach-O，install name `/annibale/lib/libannibaleair.dylib`）。
+缺失或架构不符直接失败且不产生输出；若基础 RAM 盘中没有，可用 `--gpu-fw FILE`、`--air-lib FILE`
+把本机文件拷入 staging（同样先校验）。详见 [build-preflight](../build-preflight/README.md)。
+
 ### 感测器设定档（`--sensors-dir`）
 
 从本机 Android 取出的感测器树（相对路径为 `vendor/etc/sensors/`、`odm/etc/sensors/`、

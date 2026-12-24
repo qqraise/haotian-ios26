@@ -49,7 +49,7 @@ python3 haotian-port/launchd-jobs/build_ramdisk.py --ramdisk ramdisk-combined.ap
   --stock-cache stock/launchd.plist --features stock/Domain --mkapfs …/mkapfs.py \
   --fw-dir peach-fw --cmdline "pcie=10 pcie_power=1 wifi_mlo=1 wifi_station=1 fb_haotian=1" \
   --output ramdisk-wifi.apfs
-# 3. 载荷（会先检查 RAM 盘里的固件和内核里的驱动）
+# 3. 载荷（会先检查 RAM 盘里的固件和内核里的驱动；P0.1 起还会硬检查 /fw/gen80000_zap.mbn 与 arm64e /lib/libannibaleair.dylib）
 python3 haotian-port/persist-var/scripts/build_payload.py --workdir … --no-verify-inputs \
   --kernel kernel-packed --ramdisk ramdisk-wifi.apfs --audio --wifi --wifi-mac-file mac.txt
 ```

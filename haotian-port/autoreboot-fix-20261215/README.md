@@ -5,6 +5,11 @@
 **目标**：修掉 iOS 启动约 3–5 分钟后静默重启回 Android 的问题，**不靠常亮/常唤醒**。
 `keepawake.m` 只是曾经用来确认「熄屏不触发」的诊断注入，不是正式方案，也不进入任何候选载荷。
 
+> **P0.2 判读补充（2026-12-24）**：启动早就停/panic 在 `tzinit` 时先查 `/private/var` 余量
+> （H-83：写满会在 `tzinit` 出现 `SIGTRAP`→`proc_handle_critical_exit`，`/dirs_cleaner` 每次
+> 启动约 +90 MB）。长稳轮次（900 s 以上、多次重启）前先 `adb shell df -k /private/var`；
+> 判读表与 `boot_autolock_monitor.py` 说明见 [ROOTCAUSE-20261217.md](ROOTCAUSE-20261217.md) 第 5 节。
+
 ## 1. 已排除的原因
 
 | 假设 | 证据 |

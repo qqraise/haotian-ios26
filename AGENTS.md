@@ -97,7 +97,8 @@ for t in launchd-jobs/test_restore_jobs wifi-peach-20261215/test_preflight \
          wifi-peach-20261215/test_read_firmware_fat sensor-wifi/test_apply_kernel \
          persist-var/loader/test_battery_policy persist-var/loader/test_fault_state \
          persist-var/loader/test_boot_safety persist-var/scripts/test_scripts \
-         audio/test_audio_mount display-lock/test_preferences; do
+         audio/test_audio_mount display-lock/test_preferences \
+         build-preflight/test_gpu_inputs; do
   python3 haotian-port/$t.py || echo "失败：$t"
 done
 ```

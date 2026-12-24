@@ -63,3 +63,20 @@ python3 run_ab_matrix.py --image <dsu-batt-ab-02 镜像> --seconds 900 \
 | 只有含内核采样的组掉线 | 回到 GPIO52/53：同一总线还有 0x6e 电荷泵，设备树标记为 `qcom,shared` |
 
 `--seconds` 取 900 是为了明显越过 387 s；通过一次仍不代表长期稳定。
+
+## 5. 启动早停判读：先查 `/private/var` 余量（借 haotian-hakios H-83）
+
+`haotian-hakios` 的实机证据 H-83：`/private/var` 写满时 panic 落在 `tzinit`
+（`SIGTRAP` → `proc_handle_critical_exit`），不是「桌面画不出来」；`/dirs_cleaner`
+每次启动仍新增约 90 MB（269 个槽位 × 90.4 MB 累计），从不清理。本仓库 `/private/var`
+已持久化，累积效应同样成立，**长稳轮次（900 s 以上、多次重启）前必须先看余量**。
+
+| 症状 | 先查什么 | 判读／下一步 |
+|---|---|---|
+| 启动几秒就停、日志停在 `tzinit` 附近或报 panic；`oem result` 很快返回 | `adb shell df -k /private/var`（Android 侧无法看时，下一次 boot 前先按 900 s 回归流程检查上次日志末尾） | 余量不足先清 `dirs_cleaner` 或扩大 `/private/var` 再重启；不要先归因显示或用户态服务 |
+| 日志正常推进但 `/dirs_cleaner` 持续增长、多次重启后余量递减 | 对比每轮启动前后 `df -k /private/var` 与 `/private/var/dirs_cleaner` 大小 | 记录累积速率（约 90 MB/次启动），长稳轮次前预留余量 |
+| 掉线后 loader 仍应答、`result: firmware-fault …` | 读 `after-*.log` 的 `UEFI EXCEPTION … elr/esr/far` | 按第 4 节表走加载器保护诊断，不要误判成磁盘满 |
+| 掉线后 loader 失联、Android `_a` 恢复 | 先 `oem log`／`get_staged` 取最后一版日志，查 `/private/var` 与 PMIC 复位记录 | 分别按磁盘满、EFI/PMIC 两条候选交给用户 |
+
+`boot_autolock_monitor.py` 的监控说明同样写明：每轮 900 s／多次重启之前先看
+`/private/var` 余量；启动早停优先排查磁盘满，不仅按最后一条 UI 日志定位。
