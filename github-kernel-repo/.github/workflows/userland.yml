@@ -1,0 +1,96 @@
+# 用户态 arm64e 产物云编译（haotian 内存路线）
+#
+# 只编译、不合成镜像：`IOS=../ios26 COMPILE_ONLY=1 bash build.sh` 产出 `obj/` 与 `root/`
+# （辅助盘基线，含 arm64e 动态库与静态程序）。两个 APFS 镜像（root.apfs ~20 MB、
+# system26.apfs ~5.9 GB）在本地 VM 用纯 Python 的 mkapfs.py 合成，不进 CI。
+#
+# ios26 目录：完整版约 15 GB，无法上传（GitHub 单文件 2 GB）。本 workflow 用**最小集**
+# （真实 state + system.manifest + var.skel + rootfs.slt + rootfs 的必要子树 + 空 cryptex 目录），
+# 由 Release asset 提供。`full-system.py check` 只校验目录存在、state 与 manifest，不查内容，
+# `mkjobs.py --root-volume rootfs.slt` 用 7z 列表代替真实程序文件做存在性检查。
+#
+# 目录结构必须同 K90 工作区：hackios-xnu-kernel 与 hackios-xnu-userland 同级
+# （build.sh 用 ../../hackios-xnu-kernel/tools/userland-driver 与 xnu-deps/host/bin）。
+name: userland-arm64e
+
+on:
+  workflow_dispatch:
+    inputs:
+      ios26_asset:
+        description: "Release asset 名（ios26 最小集 tar.gz）"
+        default: ios26-min.tar.gz
+      tag:
+        description: "Release tag（asset 所在）"
+        default: ios26-min
+
+env:
+  KERNEL_REPO: https://github.com/iola1999/hackios-xnu-kernel
+  KERNEL_REF: k90-port
+  USERLAND_REPO: https://github.com/iola1999/hackios-xnu-userland
+  USERLAND_REF: k90-port
+
+jobs:
+  userland:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 释放磁盘
+        run: |
+          set -eux
+          sudo rm -rf /Applications/Xcode_1[0-9]*.app \
+                      /Applications/Xcode_26.0*.app \
+                      /Library/Developer/CoreSimulator/Profiles/Runtimes/* \
+                      "$HOME/Library/Developer/Xcode/DerivedData" || true
+          df -h /
+
+      - name: 取两个仓库（同级布局）
+        run: |
+          set -eux
+          mkdir -p work
+          git clone --depth 1 -b "$KERNEL_REF" "$KERNEL_REPO" work/hackios-xnu-kernel
+          git clone --depth 1 -b "$USERLAND_REF" "$USERLAND_REPO" work/hackios-xnu-userland
+          ls work/hackios-xnu-kernel/xnu-deps/host/bin work/hackios-xnu-kernel/tools/userland-driver
+
+      - name: 取 ios26 最小集
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eux
+          cd work/hackios-xnu-userland
+          gh release download "${{ github.event.inputs.tag || 'ios26-min' }}" \
+            --repo "${{ github.repository }}" \
+            --pattern "${{ github.event.inputs.ios26_asset || 'ios26-min.tar.gz' }}" \
+            --dir /tmp/ios26
+          # 最小集自带 full-system.py 之外的全部内容。tar 的顶层已是 ios26/（打包时用了
+          # --transform），所以解到仓库根目录，让它落到 ios26/ 并保留仓库里的 full-system.py。
+          tar -xzf /tmp/ios26/*.tar.gz -C .
+          ls ios26
+          ls ios26/rootfs
+          python3 ios26/full-system.py check ios26
+
+      - name: 编译（COMPILE_ONLY）
+        run: |
+          set -eux
+          cd work/hackios-xnu-userland/userland
+          # K90 的相机 sensor module（../fw-camera/com.qti.sensormodule.*.bin）是从 K90 的 Android
+          # 提取的，haotian 没有；相机是独立工作项，这里把 build.sh 的相机循环变成可选：
+          # CAMERA_SENSORS 为空就不跑（build.sh 对缺失的 module 是 exit 1）。
+          sed -i '' 's/^for camera_sensor in front wide; do$/for camera_sensor in ${CAMERA_SENSORS:-}; do/' build.sh
+          grep -n 'CAMERA_SENSORS' build.sh
+          IOS=../ios26 COMPILE_ONLY=1 bash build.sh
+          echo "--- 架构判据（必须是 arm64e + LIB64 = cpusubtype 0x80000002） ---"
+          for f in obj/stage0 root/lib/*.dylib; do
+            [ -f "$f" ] || continue
+            echo "$f: $(otool -hv "$f" | tail -1)"
+          done
+          du -sh obj root
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: userland-obj-root
+          path: |
+            work/hackios-xnu-userland/userland/obj/
+            work/hackios-xnu-userland/userland/root/
+          if-no-files-found: error

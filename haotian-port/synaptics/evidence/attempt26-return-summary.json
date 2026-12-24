@@ -1,0 +1,9 @@
+{
+  "kernel_full_log_bytes": 1441978,
+  "kernel_full_log_sha256": "7e08fa09d6b6fa5bdbcfb2827f1a03e326957c5f5e6625c7b8278d48a025a307",
+  "returned": true,
+  "panic_buffer_present": false,
+  "loader_return_evidence": [
+    "kernel returned: log at 8c3e09000, 1441978 bytes"
+  ]
+}

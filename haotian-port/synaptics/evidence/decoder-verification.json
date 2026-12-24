@@ -1,0 +1,9 @@
+{
+  "code": 0,
+  "stdout": "PASS exact config, captured coordinate, atomic malformed rejection, index/count/bounds, DOWN/MOVE/UP, retained UP coordinate, 10-finger capacity, scaling endpoints\n",
+  "stderr": "",
+  "source_sha256": {
+    "syna_touch_decode.h": "53da3aea5793cc2ac88a89a8697fc1f7d0fcdb00c560706ab580c4aa0d911c95",
+    "test_syna_touch_decode.c": "1426cb5a19814ff9d57eaf3d1bd13731a494176501634bc43fcbef37dc0291ed"
+  }
+}

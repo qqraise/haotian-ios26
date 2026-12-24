@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-11",
+  "device": "Xiaomi 15 Pro / haotian / SM8750",
+  "android_slot": "b",
+  "test": "attempt-26-synaptics-ios",
+  "kernel": {
+    "run": 48738509476,
+    "commit": "39757dfb71f30f94c44218cf8651ccd8b1e6db68",
+    "artifact": 16498471736,
+    "kernel_bytes": 20827104,
+    "kernel_sha256": "f1d5e4612138da997220ddcce8f9ad94f645651d62b1ad6ebc71c38b9f824458",
+    "remote": "/home/tomid/haotian-tests/20261211-synaptics/kernel-48738509476/mach.development.bcm2837"
+  },
+  "payload": {
+    "bytes": 31432168,
+    "sha256": "f5ebcfdad1914da398302efaedb23da748a63263ccffececb2ae16bd9447c75a",
+    "entries": [
+      {
+        "name": "kernel",
+        "bytes": 20827104,
+        "sha256": "f1d5e4612138da997220ddcce8f9ad94f645651d62b1ad6ebc71c38b9f824458",
+        "text": null
+      },
+      {
+        "name": "ramdisk",
+        "bytes": 6410240,
+        "sha256": "4c7ded6b0bf56892754dd7271a224d58305866b75316b0f760a12180334941db",
+        "text": null
+      },
+      {
+        "name": "cmdline",
+        "bytes": 337,
+        "sha256": "61fcf7af07fbbeac80b5e97d67bcdd01aedc91065df8c9823ef922d253d7b896",
+        "text": "launchd_unsecure_cache=1 metal=1 adreno8=23 adreno8_keep=1 adreno8_return=0 adreno8_speed=3 adreno8_secure_preflight=4 adreno8_pause=0 adreno8_fine=0 adreno8_watch=0 rec_mb=16 rec_scanout=1 rec_ring=1 loader_return_after=600 rec_secs=570 root_apfs=ufs_dsu_system ufs=2 ufs_native=0 bootcpu=1 dsu_ramvar=1 haotiantouch=1 epoch=1796975368"
+      },
+      {
+        "name": "memsize",
+        "bytes": 10,
+        "sha256": "bd7a971d32ab5300a51abaa44314feb20f87e5de091843ebd36cb759c2e91f94",
+        "text": "2ce000000"
+      },
+      {
+        "name": "rdimage",
+        "bytes": 4194304,
+        "sha256": "4bf011b5fea3ab60775960379f8d9d026321640fc00fa2d8d852166c91bc981e",
+        "text": null
+      }
+    ],
+    "kernel": {
+      "run": 48738509476,
+      "commit": "39757dfb71f30f94c44218cf8651ccd8b1e6db68",
+      "artifact": 16498471736,
+      "kernel_bytes": 20827104,
+      "kernel_sha256": "f1d5e4612138da997220ddcce8f9ad94f645651d62b1ad6ebc71c38b9f824458",
+      "remote": "/home/tomid/haotian-tests/20261211-synaptics/kernel-48738509476/mach.development.bcm2837"
+    },
+    "system_preloaded": false,
+    "storage": "read-only DSU demand; RAM var",
+    "changes": [
+      "kernel",
+      "haotiantouch=1",
+      "epoch"
+    ]
+  },
+  "results": {
+    "power_vote_completed": true,
+    "controller": "S3910VA0A0-15.20",
+    "driver_ready": true,
+    "input_bridge": "/dev/annibale-touch",
+    "sampled_counter": {
+      "packets": 768,
+      "bad": 0,
+      "down": 22,
+      "move": 725,
+      "up": 21,
+      "mask": 1
+    },
+    "counter_scope": "snapshot at 122s; not final totals",
+    "ui": [
+      "SpringBoard next page with rendered icons and Dock",
+      "Settings > General > About"
+    ],
+    "user_confirmation": "正常了",
+    "scope": "User replied to request to open Settings and scroll; screenshots independently show desktop pagination and Settings About. No synthetic input was injected."
+  },
+  "screenshots": [
+    {
+      "original": "live-0134s.png",
+      "original_png_sha256": "b114e7371a5c923cdd75966cc7412cd27c21cde67aefd6c6f034312fd0ce3c8b",
+      "source_capture": {
+        "epoch": 1796975554.11342,
+        "elapsed_seconds": 134,
+        "source": "active panel scanout via loader screenshot",
+        "kernel_result": "result: running 0 0\r\nFinished. Total time: 0.001s\r\n",
+        "geometry": "screen: 1440 3200 5760 bgra\r\nFinished. Total time: 0.001s\r\n",
+        "sha256": "b08970856bdad63342fa4d7a8f324f973a1ab105a60785286b21e3462578b789",
+        "bytes": 18432000,
+        "note": "Live buffer may change during transfer; this is a sample, not an uninterrupted recording"
+      },
+      "repository_preview": "attempt26-springboard.jpg",
+      "preview_sha256": "e4ccd879cd9fee26ab8585303d13360431399a4b3759f135394948dd8a6bf24b",
+      "preview_size": [
+        360,
+        800
+      ]
+    },
+    {
+      "original": "live-0240s.png",
+      "original_png_sha256": "3391419a9fe28a43a98a9aa5a3e8b6df582f37d24e9cc7bda07536e6908cedcd",
+      "source_capture": {
+        "epoch": 1796975659.2493281,
+        "elapsed_seconds": 240,
+        "source": "active panel scanout via loader screenshot",
+        "kernel_result": "result: running 0 0\r\nFinished. Total time: 0.000s\r\n",
+        "geometry": "screen: 1440 3200 5760 bgra\r\nFinished. Total time: 0.001s\r\n",
+        "sha256": "1fa3caf416528784a77d58cf1dcf2d37557fa5d20fa27b6927d29d5b376130ec",
+        "bytes": 18432000,
+        "note": "Live buffer may change during transfer; this is a sample, not an uninterrupted recording"
+      },
+      "repository_preview": "attempt26-settings-about.jpg",
+      "preview_sha256": "04791ee01535ca2f3bcdf9efc0c22fd7ff6ba5772f1eb1c23e4a1fa457071fcf",
+      "preview_size": [
+        360,
+        800
+      ]
+    }
+  ],
+  "log_capture_note": "Live log view combines bounded output; later capture may omit middle touch lines. Full 122s source was preserved, hash above.",
+  "limitations": [
+    "temporary fastboot boot; loader returns after 600 seconds",
+    "system stored read-only in DSU; RAM var temporary",
+    "10-object decoder is tested; iOS acceptance in this round is physical single-finger UI operation",
+    "Wi-Fi/audio/camera/baseband not validated by this acceptance",
+    "Settings hardware model, serial and capacity are compatibility values, not actual Xiaomi identity or storage measurements"
+  ]
+}

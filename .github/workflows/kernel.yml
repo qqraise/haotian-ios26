@@ -1,0 +1,263 @@
+name: kernel-xnu12377
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "hackios-xnu-kernel 的分支（第一阶段 k90-port）"
+        default: 3a77e8eb653c7dbd963e6906dda98da72abe9629
+      wifi:
+        description: "是否构建 ath12k Wi-Fi 驱动对象（yes/no；no 时 NO_WIFI=1，构建更快）"
+        default: "yes"
+
+env:
+  KERNEL_REPO: https://github.com/iola1999/hackios-xnu-kernel
+  XNU_TAG: xnu-12377.121.6
+  MACHINE: BCM2837
+  KERNEL_CONFIG: DEVELOPMENT
+
+jobs:
+  kernel:
+    runs-on: macos-26-intel    # Official x64 pool; cross-compile the ARM64 kernel
+    timeout-minutes: 120
+    env:
+      NO_WIFI: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 释放磁盘
+        run: |
+          set -eux
+          df -h /
+          sudo rm -rf /Applications/Xcode_1[0-9]*.app \
+                      /Applications/Xcode_26.0*.app \
+                      /Library/Developer/CoreSimulator/Profiles/Runtimes/* \
+                      "$HOME/Library/Developer/Xcode/DerivedData" || true
+          df -h /
+
+      - name: 装 GNU make 与 nproc
+        run: |
+          set -eux
+          # build-macos.sh 用 ${MAKE:-gmake}；XNU 的 makefile 需要 GNU make 4.x
+          brew install make
+          gmake --version | head -1
+          # XNU 的 makedefs/MakeInc.cmd 用 `nproc` 决定 MAKEJOBS=--jobs=$(nproc)，
+          # macOS 没有这个命令（K90 作者的机器有 coreutils）。没有它会看到
+          # "gmake: nproc: No such file or directory" → "expr: syntax error"
+          # → "the '-j' option requires a positive integer argument"。
+          mkdir -p "$HOME/bin"
+          printf '#!/bin/sh\nexec sysctl -n hw.ncpu\n' > "$HOME/bin/nproc"
+          chmod +x "$HOME/bin/nproc"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          "$HOME/bin/nproc"
+
+      - name: 取内核仓库
+        run: |
+          set -eux
+          git init work/kernel
+          git -C work/kernel remote add origin "$KERNEL_REPO"
+          git -C work/kernel fetch --depth 1 origin "${{ github.event.inputs.ref || '3a77e8eb653c7dbd963e6906dda98da72abe9629' }}"
+          git -C work/kernel checkout --detach FETCH_HEAD
+          cd work/kernel
+          git rev-parse HEAD | tee /tmp/kernel-sha.txt
+
+      - name: 缓存 xnu-deps（SDK 与依赖源码）
+        uses: actions/cache@v4
+        with:
+          path: work/kernel/xnu-deps/26
+          key: xnu26-macos26-intel-deps-${{ env.XNU_TAG }}-${{ hashFiles('work/kernel/xnu26/deps-macos.sh') }}
+          restore-keys: xnu26-macos26-intel-deps-${{ env.XNU_TAG }}-
+
+      - name: apply.sh（Apple xnu + patches/series + xnu/files）
+        run: |
+          set -eux
+          cd work/kernel
+          bash xnu26/apply.sh
+          git -C xnu-src/$XNU_TAG log --oneline -1 || true
+
+      - name: haotian minicrypto SHA-512 scalar fallback
+        run: python3 haotian-port/unixnu-wifi/apply_minicrypto.py work/kernel
+
+      - name: 应用 haotian Synaptics 触控
+        run: python3 haotian-port/synaptics/apply_kernel.py work/kernel
+
+      - name: Validate touch drag and independent multitouch lifetimes
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined haotian-port/synaptics/test_syna_touch_decode.c -o /tmp/haotian-touch-decode-test
+          /tmp/haotian-touch-decode-test
+          clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined haotian-port/synaptics/test_syna_gestures.c -o /tmp/haotian-touch-gestures-test
+          /tmp/haotian-touch-gestures-test
+
+      - name: 应用 haotian 面板 120 Hz DDIC 模式
+        run: python3 haotian-port/display/apply_kernel.py work/kernel
+
+      - name: 隔离 haotian 电量采样与 K90 充电策略
+        run: |
+          python3 haotian-port/driver-bringup/apply_kernel.py work/kernel
+          python3 haotian-port/driver-bringup/test_battery_wait.py work/kernel/xnu/files/bsd/dev/annibale/annibale_battery.c
+
+      - name: 应用 haotian 音量加 GPIO6 上拉
+        run: python3 haotian-port/buttons-pullup/apply_kernel.py work/kernel
+
+      - name: 记录 haotian 按键轮询与输入队列
+        run: python3 haotian-port/buttons-path-trace/apply_kernel.py work/kernel
+
+      - name: Collect bounded haotian display counter evidence
+        run: python3 haotian-port/display120/apply_kernel.py work/kernel
+
+      - name: Apply protected haotian HALO and TDM audio path
+        run: python3 haotian-port/audio/apply_kernel.py work/kernel
+
+      - name: Validate haotian audio probes, TDM packets and bounded failures
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined haotian-port/audio/test_probe.c -o /tmp/haotian-audio-probe-test
+          /tmp/haotian-audio-probe-test
+          python3 haotian-port/audio/test_tdm.py work/kernel/xnu/files/bsd/dev/annibale/annibale_audio_reach.c
+          python3 haotian-port/audio/test_serial.py
+          python3 haotian-port/audio/test_identity.py
+
+      - name: Apply opt-in target-panel MAFR exit and TE evidence
+        run: python3 haotian-port/display-mafr/apply_kernel.py work/kernel
+
+      - name: Collect bounded read-only TE and DSI transfer correlation
+        run: python3 haotian-port/display-transfer/apply_kernel.py work/kernel
+
+      - name: Collect bracketed TE and raw autorefresh rearm evidence
+        run: python3 haotian-port/display-rearm/apply_kernel.py work/kernel
+
+      - name: Collect optional haotian display clock snapshots
+        run: python3 haotian-port/display-clocks/apply_kernel.py work/kernel
+
+      - name: Apply opt-in haotian pixel-clock experiment
+        run: python3 haotian-port/display-pixel/apply_kernel.py work/kernel
+
+      - name: Validate bounded host-trigger experiment behavior
+        run: |
+          clang++ -std=c++17 -Wall -Wextra -Werror haotian-port/display-host-ab/test_host_trigger.cpp -o /tmp/haotian-host-ab-test
+          /tmp/haotian-host-ab-test
+
+      - name: Apply opt-in synchronous haotian host-trigger A/B
+        run: python3 haotian-port/display-host-ab/apply_kernel.py work/kernel
+
+      - name: Validate manual-trigger presentation and rollback
+        run: |
+          clang++ -std=c++17 -Wall -Wextra -Werror haotian-port/display-host-manual/test_host_manual.cpp -o /tmp/haotian-host-manual-test
+          /tmp/haotian-host-manual-test
+
+      - name: Apply manual-trigger production presentation
+        run: python3 haotian-port/display-host-manual/apply_kernel.py work/kernel
+
+      - name: Preserve display-off requests and verify lock/wake brightness
+        run: |
+          python3 haotian-port/display-lock/apply_kernel.py work/kernel
+          python3 haotian-port/display-lock/test_lock.py work/kernel/xnu/files/iokit/Kernel/MiniFramebufferDCS.inc
+          python3 haotian-port/display-lock/test_preferences.py
+
+      - name: Cap haotian brightness at its 0x1554 ceiling (fb_haotian=1 only)
+        run: |
+          python3 haotian-port/display-safety/test_safety.py work/kernel
+          python3 haotian-port/display-safety/apply_kernel.py work/kernel
+
+      - name: SSC samples and PEACH (WCN7860) Wi-Fi
+        run: |
+          python3 haotian-port/sensor-wifi/test_apply_kernel.py
+          python3 haotian-port/wifi-peach-20261215/test_preflight.py
+          python3 haotian-port/sensor-wifi/apply_kernel.py work/kernel
+          python3 haotian-port/sensor-wifi/test_peach_window.py work/kernel
+          python3 haotian-port/sensor-wifi/test_peach_power.py work/kernel
+          python3 haotian-port/wifi-peach-20261215/apply_kernel.py work/kernel
+          python3 haotian-port/wifi-peach-20261215/test_boot_split.py work/kernel
+          python3 haotian-port/wifi-peach-20261215/test_mhi_layout.py work/kernel
+
+      - name: Align PEACH Wi-Fi with standard Linux MHI host (M0 mainline overlay; host build only)
+        run: |
+          set -eux
+          python3 haotian-port/wifi-mainline/test_apply_kernel.py
+          python3 haotian-port/wifi-mainline/apply_kernel.py work/kernel
+          cd work/kernel
+          bash tools/mk-ath12k.sh
+          shasum -a 256 xnu-deps/build/ath12k/out/ath12k.o
+
+      - name: 缓存 UniXNU Ath12kWifi 组件源码
+        uses: actions/cache@v4
+        with:
+          path: work/unixnu-cache
+          key: unixnu-ath12kwifi-${{ hashFiles('haotian-port/unixnu-wifi/build_component.py', 'haotian-port/unixnu-wifi/apply_peach.py', 'haotian-port/sensor-wifi/ath12k/0004-wcn7860-peach.patch') }}-v1
+
+      - name: UniXNU Ath12kWifi 组件编译（阶段 1：不链接内核）
+        run: |
+          set -eux
+          brew list llvm >/dev/null 2>&1 || brew install llvm
+          python3 haotian-port/unixnu-wifi/test_build_component.py
+          python3 haotian-port/unixnu-wifi/test_apply_peach.py
+          git config --global url."https://mirrors.tuna.tsinghua.edu.cn/git/linux-stable.git".insteadOf "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
+          python3 haotian-port/unixnu-wifi/build_component.py --work work/unixnu --out work/unixnu-out --cache work/unixnu-cache
+          cat work/unixnu-out/component-manifest.json
+
+      - name: WCN7860/WCN7861 Bluetooth files and rate change
+        run: |
+          python3 haotian-port/bluetooth/apply_kernel.py work/kernel
+          python3 haotian-port/bluetooth/test_apply_kernel.py work/kernel
+          python3 haotian-port/bluetooth/test_peri.py work/kernel
+
+      - name: Keep the K90 motor driver off haotian's PMIC
+        run: |
+          python3 haotian-port/haptics/apply_kernel.py work/kernel
+          python3 haotian-port/haptics/test_apply_kernel.py work/kernel
+
+      - name: UniXNU haotian board inputs (stage 2a; no component link)
+        run: |
+          set -eux
+          python3 haotian-port/unixnu-wifi/test_apply_board.py
+          python3 haotian-port/unixnu-wifi/apply_board.py work/kernel
+
+      - name: UniXNU Ath12kWifi link into kernel (stage 3a)
+        run: |
+          set -eux
+          python3 haotian-port/unixnu-wifi/test_apply_link.py
+          python3 haotian-port/unixnu-wifi/merge_component.py work/unixnu-out work/unixnu-link/unixnu-ath12k.o
+          python3 haotian-port/unixnu-wifi/apply_link.py work/kernel --object work/unixnu-link/unixnu-ath12k.o
+          shasum -a 256 work/unixnu-link/unixnu-ath12k.o
+
+      - name: launchd job selection (host only; the RAM disk is built locally)
+        run: python3 haotian-port/launchd-jobs/test_restore_jobs.py
+
+      - name: deps stage1（依赖源码 + iPhoneOS SDK）
+        run: |
+          set -eux
+          cd work/kernel
+          bash xnu26/deps-macos.sh --stage1
+          df -h /
+
+      - name: exporthdrs（stage2 需要内核头）
+        run: |
+          set -eux
+          cd work/kernel
+          bash xnu26/build-macos.sh exporthdrs installhdrs
+
+      - name: deps stage2（libfirehose_kernel / libpthread_kext）
+        run: |
+          set -eux
+          cd work/kernel
+          bash xnu26/deps-macos.sh --stage2
+
+      - name: 构建内核
+        env:
+          NO_WIFI: ${{ github.event.inputs.wifi != 'yes' && '1' || '' }}
+        run: |
+          set -eux
+          cd work/kernel
+          bash xnu26/build-macos.sh
+          K="xnu-src/$XNU_TAG/BUILD/obj/${KERNEL_CONFIG}_ARM64_${MACHINE}/mach.development.bcm2837"
+          ls -l "$K"
+          shasum -a 256 "$K" | tee kernel.sha256
+          file "$K"
+
+      - name: 上传内核
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-xnu12377-${{ github.event.inputs.ref || '3a77e8eb653c7dbd963e6906dda98da72abe9629' }}
+          path: |
+            work/kernel/xnu-src/xnu-12377.121.6/BUILD/obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837
+            work/kernel/kernel.sha256
+          if-no-files-found: error

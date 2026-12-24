@@ -1,0 +1,6 @@
+{
+  "status": 0,
+  "stdout": "PASS exact config, captured coordinate, atomic malformed rejection, index/count/bounds, DOWN/MOVE/UP, retained UP coordinate, 10-finger capacity, scaling endpoints\nPASS loader-relative GIC fixture and explicit haotian device_type; rejects foreign/physical/truncated descriptors\nhaotian Synaptics overlay applied: opt-in haotiantouch=1; original Goodix remains disabled without touchscreen\nPASS overlay on actual baseline input source, both copies, registration and repeat refusal\n",
+  "stderr": "",
+  "scope": "host decoder sanitizer tests and overlay transformation, not XNU build"
+}

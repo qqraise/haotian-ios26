@@ -1,0 +1,21 @@
+# 临时/缓存目录
+.tmp/
+.workbuddy/
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store
+
+# 旧快照与压缩包（与仓库内容重复，且体积大）
+haotian-port-package/
+haotian-port-package-*.tar.gz
+haotian-port/debug7/archive/haotian-debug7-repro-backup.tar.gz
+
+# 大文件产物：11 GB 级镜像与分块不进仓库（在 D:/haotian-uefi/）
+*.apfs
+chunks/
+chunks-old/
+
+# loader 构建产物
+haotian-port/persist-var/loader/*.efi
+haotian-port/persist-var/loader/loader.obj

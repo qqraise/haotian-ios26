@@ -1,0 +1,1120 @@
+{
+  "summary": {
+    "saved": 32,
+    "down": 26,
+    "move": 1850,
+    "up": 24,
+    "max_contacts": 3,
+    "final_mask": 3
+  },
+  "packets": 1024,
+  "bad_packets": 0,
+  "saved_frames": [
+    {
+      "packet": 1,
+      "before": 0,
+      "mask": 1,
+      "payload_hex": "000000000000000110bb02420714000606",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 699,
+          "y": 1858,
+          "z": 20,
+          "width_x": 6,
+          "width_y": 6
+        }
+      ],
+      "events": [
+        {
+          "type": 1,
+          "id": 0,
+          "x": 31833,
+          "y": 38063
+        }
+      ]
+    },
+    {
+      "packet": 2,
+      "before": 1,
+      "mask": 1,
+      "payload_hex": "000000000000000110bb0242071a000607",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 699,
+          "y": 1858,
+          "z": 26,
+          "width_x": 6,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 31833,
+          "y": 38063
+        }
+      ]
+    },
+    {
+      "packet": 3,
+      "before": 1,
+      "mask": 1,
+      "payload_hex": "000000000000000110bb0242071d000707",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 699,
+          "y": 1858,
+          "z": 29,
+          "width_x": 7,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 31833,
+          "y": 38063
+        }
+      ]
+    },
+    {
+      "packet": 4,
+      "before": 1,
+      "mask": 1,
+      "payload_hex": "000000000000000110bb0242071c000607",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 699,
+          "y": 1858,
+          "z": 28,
+          "width_x": 6,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 31833,
+          "y": 38063
+        }
+      ]
+    },
+    {
+      "packet": 5,
+      "before": 1,
+      "mask": 3,
+      "payload_hex": "000000000000000210ba0241071c000608114703f90919000607",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 2,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 698,
+          "y": 1857,
+          "z": 28,
+          "width_x": 6,
+          "width_y": 8
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 839,
+          "y": 2553,
+          "z": 25,
+          "width_x": 6,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 31788,
+          "y": 38042
+        },
+        {
+          "type": 1,
+          "id": 1,
+          "x": 38209,
+          "y": 52300
+        }
+      ]
+    },
+    {
+      "packet": 44,
+      "before": 3,
+      "mask": 0,
+      "payload_hex": "0000000000000000",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 0,
+      "objects": [],
+      "events": [
+        {
+          "type": 3,
+          "id": 0,
+          "x": 35340,
+          "y": 26283
+        },
+        {
+          "type": 3,
+          "id": 1,
+          "x": 39849,
+          "y": 41484
+        }
+      ]
+    },
+    {
+      "packet": 45,
+      "before": 0,
+      "mask": 1,
+      "payload_hex": "0000000000000001100802dd0720000708",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 520,
+          "y": 2013,
+          "z": 32,
+          "width_x": 7,
+          "width_y": 8
+        }
+      ],
+      "events": [
+        {
+          "type": 1,
+          "id": 0,
+          "x": 23681,
+          "y": 41238
+        }
+      ]
+    },
+    {
+      "packet": 46,
+      "before": 1,
+      "mask": 7,
+      "payload_hex": "0000000000000003100802dd072000070811e602060b1d000707123803d5051f000708",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 3,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 520,
+          "y": 2013,
+          "z": 32,
+          "width_x": 7,
+          "width_y": 8
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 742,
+          "y": 2822,
+          "z": 29,
+          "width_x": 7,
+          "width_y": 7
+        },
+        {
+          "index": 2,
+          "classification": 1,
+          "x": 824,
+          "y": 1493,
+          "z": 31,
+          "width_x": 7,
+          "width_y": 8
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 23681,
+          "y": 41238
+        },
+        {
+          "type": 1,
+          "id": 1,
+          "x": 33792,
+          "y": 57811
+        },
+        {
+          "type": 1,
+          "id": 2,
+          "x": 37526,
+          "y": 30585
+        }
+      ]
+    },
+    {
+      "packet": 64,
+      "before": 7,
+      "mask": 7,
+      "payload_hex": "0000000000000003100802db071a00060711fa02e30a19000707124403c70517000607",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 3,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 520,
+          "y": 2011,
+          "z": 26,
+          "width_x": 6,
+          "width_y": 7
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 762,
+          "y": 2787,
+          "z": 25,
+          "width_x": 7,
+          "width_y": 7
+        },
+        {
+          "index": 2,
+          "classification": 1,
+          "x": 836,
+          "y": 1479,
+          "z": 23,
+          "width_x": 6,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 23681,
+          "y": 41197
+        },
+        {
+          "type": 2,
+          "id": 1,
+          "x": 34703,
+          "y": 57094
+        },
+        {
+          "type": 2,
+          "id": 2,
+          "x": 38073,
+          "y": 30298
+        }
+      ]
+    },
+    {
+      "packet": 120,
+      "before": 7,
+      "mask": 5,
+      "payload_hex": "000000000000000210b5020f060f000505122b0447040d000506",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 2,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 693,
+          "y": 1551,
+          "z": 15,
+          "width_x": 5,
+          "width_y": 5
+        },
+        {
+          "index": 2,
+          "classification": 1,
+          "x": 1067,
+          "y": 1095,
+          "z": 13,
+          "width_x": 5,
+          "width_y": 6
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 31560,
+          "y": 31773
+        },
+        {
+          "type": 3,
+          "id": 1,
+          "x": 40577,
+          "y": 47363
+        },
+        {
+          "type": 2,
+          "id": 2,
+          "x": 48593,
+          "y": 22432
+        }
+      ]
+    },
+    {
+      "packet": 122,
+      "before": 5,
+      "mask": 0,
+      "payload_hex": "0000000000000000",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 0,
+      "objects": [],
+      "events": [
+        {
+          "type": 3,
+          "id": 0,
+          "x": 31833,
+          "y": 31671
+        },
+        {
+          "type": 3,
+          "id": 2,
+          "x": 48593,
+          "y": 22411
+        }
+      ]
+    },
+    {
+      "packet": 123,
+      "before": 0,
+      "mask": 1,
+      "payload_hex": "0000000000000001104403f9061c000608",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 836,
+          "y": 1785,
+          "z": 28,
+          "width_x": 6,
+          "width_y": 8
+        }
+      ],
+      "events": [
+        {
+          "type": 1,
+          "id": 0,
+          "x": 38073,
+          "y": 36567
+        }
+      ]
+    },
+    {
+      "packet": 124,
+      "before": 1,
+      "mask": 3,
+      "payload_hex": "0000000000000002104403f9061b00060811b50381091d000707",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 2,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 836,
+          "y": 1785,
+          "z": 27,
+          "width_x": 6,
+          "width_y": 8
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 949,
+          "y": 2433,
+          "z": 29,
+          "width_x": 7,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 38073,
+          "y": 36567
+        },
+        {
+          "type": 1,
+          "id": 1,
+          "x": 43219,
+          "y": 49842
+        }
+      ]
+    },
+    {
+      "packet": 128,
+      "before": 3,
+      "mask": 3,
+      "payload_hex": "0000000000000002104403f9061d00060811b50381091e000707",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 2,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 836,
+          "y": 1785,
+          "z": 29,
+          "width_x": 6,
+          "width_y": 8
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 949,
+          "y": 2433,
+          "z": 30,
+          "width_x": 7,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 38073,
+          "y": 36567
+        },
+        {
+          "type": 2,
+          "id": 1,
+          "x": 43219,
+          "y": 49842
+        }
+      ]
+    },
+    {
+      "packet": 192,
+      "before": 3,
+      "mask": 3,
+      "payload_hex": "0000000000000002109903f5041d000707111c04db071f000707",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 2,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 921,
+          "y": 1269,
+          "z": 29,
+          "width_x": 7,
+          "width_y": 7
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 1052,
+          "y": 2011,
+          "z": 31,
+          "width_x": 7,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 41944,
+          "y": 25996
+        },
+        {
+          "type": 2,
+          "id": 1,
+          "x": 47910,
+          "y": 41197
+        }
+      ]
+    },
+    {
+      "packet": 207,
+      "before": 3,
+      "mask": 0,
+      "payload_hex": "0000000000000000",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 0,
+      "objects": [],
+      "events": [
+        {
+          "type": 3,
+          "id": 0,
+          "x": 41989,
+          "y": 26037
+        },
+        {
+          "type": 3,
+          "id": 1,
+          "x": 47500,
+          "y": 41177
+        }
+      ]
+    },
+    {
+      "packet": 208,
+      "before": 0,
+      "mask": 1,
+      "payload_hex": "0000000000000001105902840720000708",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 601,
+          "y": 1924,
+          "z": 32,
+          "width_x": 7,
+          "width_y": 8
+        }
+      ],
+      "events": [
+        {
+          "type": 1,
+          "id": 0,
+          "x": 27370,
+          "y": 39415
+        }
+      ]
+    },
+    {
+      "packet": 210,
+      "before": 1,
+      "mask": 3,
+      "payload_hex": "000000000000000210590284072300070811f1022b0a1a000707",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 2,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 601,
+          "y": 1924,
+          "z": 35,
+          "width_x": 7,
+          "width_y": 8
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 753,
+          "y": 2603,
+          "z": 26,
+          "width_x": 7,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 27370,
+          "y": 39415
+        },
+        {
+          "type": 1,
+          "id": 1,
+          "x": 34293,
+          "y": 53325
+        }
+      ]
+    },
+    {
+      "packet": 256,
+      "before": 3,
+      "mask": 3,
+      "payload_hex": "000000000000000210b003e10618000607114f04a00917000607",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 2,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 944,
+          "y": 1761,
+          "z": 24,
+          "width_x": 6,
+          "width_y": 7
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 1103,
+          "y": 2464,
+          "z": 23,
+          "width_x": 6,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 42991,
+          "y": 36076
+        },
+        {
+          "type": 2,
+          "id": 1,
+          "x": 50232,
+          "y": 50477
+        }
+      ]
+    },
+    {
+      "packet": 279,
+      "before": 3,
+      "mask": 1,
+      "payload_hex": "000000000000000110d003db060a000406",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 976,
+          "y": 1755,
+          "z": 10,
+          "width_x": 4,
+          "width_y": 6
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 44449,
+          "y": 35953
+        },
+        {
+          "type": 3,
+          "id": 1,
+          "x": 51325,
+          "y": 50416
+        }
+      ]
+    },
+    {
+      "packet": 281,
+      "before": 1,
+      "mask": 0,
+      "payload_hex": "0000000000000000",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 0,
+      "objects": [],
+      "events": [
+        {
+          "type": 3,
+          "id": 0,
+          "x": 44494,
+          "y": 35953
+        }
+      ]
+    },
+    {
+      "packet": 282,
+      "before": 0,
+      "mask": 1,
+      "payload_hex": "0000000000000001109403a60723000808",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 916,
+          "y": 1958,
+          "z": 35,
+          "width_x": 8,
+          "width_y": 8
+        }
+      ],
+      "events": [
+        {
+          "type": 1,
+          "id": 0,
+          "x": 41716,
+          "y": 40111
+        }
+      ]
+    },
+    {
+      "packet": 320,
+      "before": 1,
+      "mask": 1,
+      "payload_hex": "0000000000000001109403a60731000a08",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 916,
+          "y": 1958,
+          "z": 49,
+          "width_x": 10,
+          "width_y": 8
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 41716,
+          "y": 40111
+        }
+      ]
+    },
+    {
+      "packet": 333,
+      "before": 1,
+      "mask": 0,
+      "payload_hex": "0000000000000000",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 0,
+      "objects": [],
+      "events": [
+        {
+          "type": 3,
+          "id": 0,
+          "x": 41306,
+          "y": 40009
+        }
+      ]
+    },
+    {
+      "packet": 334,
+      "before": 0,
+      "mask": 1,
+      "payload_hex": "000000000000000110d902de091f000807",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 729,
+          "y": 2526,
+          "z": 31,
+          "width_x": 8,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 1,
+          "id": 0,
+          "x": 33200,
+          "y": 51747
+        }
+      ]
+    },
+    {
+      "packet": 335,
+      "before": 1,
+      "mask": 3,
+      "payload_hex": "000000000000000210d902de0920000807112d025c071e000708",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 2,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 729,
+          "y": 2526,
+          "z": 32,
+          "width_x": 8,
+          "width_y": 7
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 557,
+          "y": 1884,
+          "z": 30,
+          "width_x": 7,
+          "width_y": 8
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 33200,
+          "y": 51747
+        },
+        {
+          "type": 1,
+          "id": 1,
+          "x": 25366,
+          "y": 38595
+        }
+      ]
+    },
+    {
+      "packet": 384,
+      "before": 3,
+      "mask": 3,
+      "payload_hex": "0000000000000002103d0492091800060711b703d6061a000607",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 2,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 1085,
+          "y": 2450,
+          "z": 24,
+          "width_x": 6,
+          "width_y": 7
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 951,
+          "y": 1750,
+          "z": 26,
+          "width_x": 6,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 49413,
+          "y": 50190
+        },
+        {
+          "type": 2,
+          "id": 1,
+          "x": 43310,
+          "y": 35850
+        }
+      ]
+    },
+    {
+      "packet": 420,
+      "before": 3,
+      "mask": 2,
+      "payload_hex": "0000000000000001112104d60607000506",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 1057,
+          "y": 1750,
+          "z": 7,
+          "width_x": 5,
+          "width_y": 6
+        }
+      ],
+      "events": [
+        {
+          "type": 3,
+          "id": 0,
+          "x": 54012,
+          "y": 50108
+        },
+        {
+          "type": 2,
+          "id": 1,
+          "x": 48137,
+          "y": 35850
+        }
+      ]
+    },
+    {
+      "packet": 421,
+      "before": 2,
+      "mask": 0,
+      "payload_hex": "0000000000000000",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 0,
+      "objects": [],
+      "events": [
+        {
+          "type": 3,
+          "id": 1,
+          "x": 48137,
+          "y": 35850
+        }
+      ]
+    },
+    {
+      "packet": 422,
+      "before": 0,
+      "mask": 1,
+      "payload_hex": "000000000000000110f404940b10000605",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 1268,
+          "y": 2964,
+          "z": 16,
+          "width_x": 6,
+          "width_y": 5
+        }
+      ],
+      "events": [
+        {
+          "type": 1,
+          "id": 0,
+          "x": 57747,
+          "y": 60720
+        }
+      ]
+    },
+    {
+      "packet": 424,
+      "before": 1,
+      "mask": 3,
+      "payload_hex": "000000000000000210f404940b13000705111c02d30621000808",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 2,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 1268,
+          "y": 2964,
+          "z": 19,
+          "width_x": 7,
+          "width_y": 5
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 540,
+          "y": 1747,
+          "z": 33,
+          "width_x": 8,
+          "width_y": 8
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 57747,
+          "y": 60720
+        },
+        {
+          "type": 1,
+          "id": 1,
+          "x": 24592,
+          "y": 35789
+        }
+      ]
+    },
+    {
+      "packet": 448,
+      "before": 3,
+      "mask": 3,
+      "payload_hex": "00000000000000021070046a0a10000605117b02320722000807",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 2,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 1136,
+          "y": 2666,
+          "z": 16,
+          "width_x": 6,
+          "width_y": 5
+        },
+        {
+          "index": 1,
+          "classification": 1,
+          "x": 635,
+          "y": 1842,
+          "z": 34,
+          "width_x": 8,
+          "width_y": 7
+        }
+      ],
+      "events": [
+        {
+          "type": 2,
+          "id": 0,
+          "x": 51735,
+          "y": 54615
+        },
+        {
+          "type": 2,
+          "id": 1,
+          "x": 28919,
+          "y": 37735
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "all saved payloads decoded independently",
+    "reported masks match payloads",
+    "DOWN/MOVE coordinates and event types match masks",
+    "UP types match disappearing contacts",
+    "per-frame event coverage is complete",
+    "aggregate DOWN minus UP matches final mask"
+  ],
+  "limits": "Only 32 selected payloads saved. Last positions before unsaved UP transitions cannot be independently reconstructed. max_contacts=3 is a controller observation, not proof of three intentional fingers. No XNU integration."
+}

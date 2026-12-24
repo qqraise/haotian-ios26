@@ -1,0 +1,155 @@
+{
+  "configuration_hex": "10081b3018080106040704081009100a100b080c080300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "decoder_scope": "exact captured configuration only",
+  "captured_packets": 128,
+  "saved_payloads": 8,
+  "malformed_cases_rejected": 6,
+  "release_and_two_object_fixtures_passed": true,
+  "frames": [
+    {
+      "frame": 1,
+      "payload_hex": "0000000000000001108e019f0710000606",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 398,
+          "y": 1951,
+          "z": 16,
+          "width_x": 6,
+          "width_y": 6
+        }
+      ]
+    },
+    {
+      "frame": 2,
+      "payload_hex": "0000000000000001108f018c0713000606",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 399,
+          "y": 1932,
+          "z": 19,
+          "width_x": 6,
+          "width_y": 6
+        }
+      ]
+    },
+    {
+      "frame": 3,
+      "payload_hex": "00000000000000011090017b0715000606",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 400,
+          "y": 1915,
+          "z": 21,
+          "width_x": 6,
+          "width_y": 6
+        }
+      ]
+    },
+    {
+      "frame": 4,
+      "payload_hex": "00000000000000011092016b0716000606",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 402,
+          "y": 1899,
+          "z": 22,
+          "width_x": 6,
+          "width_y": 6
+        }
+      ]
+    },
+    {
+      "frame": 5,
+      "payload_hex": "00000000000000011095015c0716000606",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 405,
+          "y": 1884,
+          "z": 22,
+          "width_x": 6,
+          "width_y": 6
+        }
+      ]
+    },
+    {
+      "frame": 6,
+      "payload_hex": "00000000000000011098014b0717000607",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 408,
+          "y": 1867,
+          "z": 23,
+          "width_x": 6,
+          "width_y": 7
+        }
+      ]
+    },
+    {
+      "frame": 7,
+      "payload_hex": "0000000000000001109a013e0717000606",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 410,
+          "y": 1854,
+          "z": 23,
+          "width_x": 6,
+          "width_y": 6
+        }
+      ]
+    },
+    {
+      "frame": 8,
+      "payload_hex": "0000000000000001109b01330717000706",
+      "gesture_id": 0,
+      "gesture_data_hex": "000000000000",
+      "active_count": 1,
+      "objects": [
+        {
+          "index": 0,
+          "classification": 1,
+          "x": 411,
+          "y": 1843,
+          "z": 23,
+          "width_x": 7,
+          "width_y": 6
+        }
+      ]
+    }
+  ],
+  "limitation": "Eight saved frames show one finger moving; release and multitouch not captured on device. No XNU integration yet."
+}

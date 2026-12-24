@@ -1,0 +1,242 @@
+== XNULOADER v3 ==
+loader version syna-probe-08, build-id unknown
+CurrentEL=1 MIDR=514f0014 MMFR0=2100122100001024 CNTFRQ=19200000 image=cea59000
+display 1440 x 3200 at fc800000
+platform haotian
+menu: Kernel unknown
+ufs: firmware table 0: 5ad34ba-6f02-4214-952e-4da0398e2bb9 at d3d3a6b0
+ufs: firmware table 1: 7739f24c-93d7-11d4-9a3a-090273fc14d at d3b49018
+ufs: firmware table 2: 4c19049f-4137-4dd3-9c10-8b97a83ffdfa at d3d3a580
+ufs: firmware table 3: 49152e77-1ada-4764-b7a2-7afefed95e8b at d3d3db90
+ufs: firmware table 4: b898d8dc-80a-40f7-99e3-31627b806a5a at e041efd5d8367836
+ufs: firmware table 5: ee4e5898-3914-4259-9d6e-dc7bd7943cf at d0c62718
+ufs: firmware table 6: eb9d2d31-2d88-11d3-9a16-090273fc14d at d3cdc000
+ufs: firmware table 7: f2fd1544-9794-4a2c-992e-e5bbcf20e394 at d3cda000
+ufs: firmware table 8: b1b621d5-f19c-41a5-83b-d9152c69aae0 at cffaa018
+ufs: firmware table 9: 8868e871-e4f1-11d3-bc22-080c73c8881 at d02d6018
+ufs: firmware table 10: dcfa911d-26eb-469f-a220-38b7dc461220 at cfe23018
+ufs: unit 0: path 1.4[c145088609be55438bc130d64ff8e63a]
+ufs: unit 1: path 1.4[77d4908da339384aab9e586ff69ed051]
+ufs: unit 2: path 1.4[6858f8edec87774f9cda5f10df2fe601]
+ufs: unit 3: path 1.4[2490e61aeb8af84dbc980032dbdf5024]
+ufs: unit 4: path 1.4[85193fd307f1854abe3868dc7ad32cea]
+ufs: unit 5: path 1.4[5fd0a14b8e083f48a97eb19b9ccf59b0]
+ufs: block service: 135 partitions and 6 units, page cedb9000, buffer cedbd000 of 4096 KB
+probe boot_a: handle d307e1b0
+probe boot_a: bs=4096 blocks=5fff mediaid=20736675
+probe boot_a: read=0 head0=0 (read only, no write)
+probe misc: handle d312e1b0
+probe misc: bs=4096 blocks=3ff mediaid=20736675
+probe misc: read=0 head0=746f6f62 (read only, no write)
+probe metadata: handle d312b330
+probe metadata: bs=4096 blocks=3fff mediaid=20736675
+probe metadata: read=0 head0=0 (read only, no write)
+probe logfs: handle d312c030
+probe logfs: bs=4096 blocks=7ff mediaid=20736675
+probe logfs: read=0 head0=4d903ceb (read only, no write)
+probe sclogs: handle d22ed7b0
+probe sclogs: bs=4096 blocks=1f mediaid=20736675
+probe sclogs: read=0 head0=4c544d49 (read only, no write)
+slot: loader image in boot_a=0 boot_b=0: loader_slot=- android_slot=-
+usb: started
+slot: loader image in boot_a=0 boot_b=0: loader_slot=- android_slot=-
+menu: spmi buttons pon_ch=581(usable=1) pin_ch=610(usable=0)
+dsu: lp_metadata at 1837000 of metadata: system_gsi 17179869184 bytes in 1089 extents, the first at sector 1013000
+dsu: demand view 141: 17179869184 bytes, 1089 extents, read only; 0 reads, 0 bytes served
+payload entry 'loader.efi' size 2aa00
+no kernel in payload: entering Fastboot debug mode
+syna: fixed-vote diagnostic; prior IOVDD UNKNOWN, no RPMh reads or zero restore
+syna: RPMh fixed 1800mV/mode7/enable1 write; completion is not voltage measurement slot=2
+syna: cmd 0 status=10101 response=0
+syna: cmd 1 status=10101 response=0
+syna: cmd 2 status=10101 response=0
+syna: pin 32 cfg=801 io=0
+syna: pin 33 cfg=801 io=0
+syna: pin 34 cfg=801 io=0
+syna: pin 35 cfg=801 io=0
+syna: pin 114 cfg=200 io=3
+syna: pin 161 cfg=200 io=3
+syna: pin 162 cfg=0 io=1
+syna: pin 32 GPIO ownership cfg 801 -> 1880 read=1880
+syna: pin 33 GPIO ownership cfg 801 -> 1a80 read=1a80
+syna: pin 34 GPIO ownership cfg 801 -> 1a80 read=1a80
+syna: pin 35 GPIO ownership cfg 801 -> 1a80 read=1a80
+syna: a5 10 1c 00 
+syna: a5 03 01 01 53 33 39 31 30 56 41 30 41 30 2d 31 
+syna: 35 2e 32 30 c5 a2 43 00 00 04 00 00 00 80 5a 
+syna: a5 01 2e 00 
+syna: a5 03 01 00 00 00 d4 15 30 00 00 78 a6 16 80 00 
+syna: ac 06 4f 32 43 54 30 30 33 34 20 20 20 20 20 20 
+syna: 20 20 9f 05 7f 0c 0a 00 00 00 11 00 26 00 01 00 
+syna: 5a 
+syna: a5 01 00 00 
+syna: a5 01 80 00 
+syna: a5 03 10 08 1b 30 18 08 01 06 04 07 04 08 10 09 
+syna: 10 0a 10 0b 08 0c 08 03 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 5a 
+syna: report-config bytes=128
+syna: 10 08 1b 30 18 08 01 06 04 07 04 08 10 09 10 0a 
+syna: 10 0b 08 0c 08 03 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+syna: a5 01 00 00 
+syna: event capture ready; tap/lift then two fingers; limit 1024 packets/20000 idle polls
+syna: event-frame packet=1 bytes=17 before=0 mask=1
+syna: 00 00 00 00 00 00 00 01 10 bb 02 42 07 14 00 06 
+syna: 06 
+syna: event type=1 id=0 x=31833 y=38063
+syna: event-frame packet=2 bytes=17 before=1 mask=1
+syna: 00 00 00 00 00 00 00 01 10 bb 02 42 07 1a 00 06 
+syna: 07 
+syna: event type=2 id=0 x=31833 y=38063
+syna: event-frame packet=3 bytes=17 before=1 mask=1
+syna: 00 00 00 00 00 00 00 01 10 bb 02 42 07 1d 00 07 
+syna: 07 
+syna: event type=2 id=0 x=31833 y=38063
+syna: event-frame packet=4 bytes=17 before=1 mask=1
+syna: 00 00 00 00 00 00 00 01 10 bb 02 42 07 1c 00 06 
+syna: 07 
+syna: event type=2 id=0 x=31833 y=38063
+syna: event-frame packet=5 bytes=26 before=1 mask=3
+syna: 00 00 00 00 00 00 00 02 10 ba 02 41 07 1c 00 06 
+syna: 08 11 47 03 f9 09 19 00 06 07 
+syna: event type=2 id=0 x=31788 y=38042
+syna: event type=1 id=1 x=38209 y=52300
+syna: event-frame packet=44 bytes=8 before=3 mask=0
+syna: 00 00 00 00 00 00 00 00 
+syna: event type=3 id=0 x=35340 y=26283
+syna: event type=3 id=1 x=39849 y=41484
+syna: event-frame packet=45 bytes=17 before=0 mask=1
+syna: 00 00 00 00 00 00 00 01 10 08 02 dd 07 20 00 07 
+syna: 08 
+syna: event type=1 id=0 x=23681 y=41238
+syna: event-frame packet=46 bytes=35 before=1 mask=7
+syna: 00 00 00 00 00 00 00 03 10 08 02 dd 07 20 00 07 
+syna: 08 11 e6 02 06 0b 1d 00 07 07 12 38 03 d5 05 1f 
+syna: 00 07 08 
+syna: event type=2 id=0 x=23681 y=41238
+syna: event type=1 id=1 x=33792 y=57811
+syna: event type=1 id=2 x=37526 y=30585
+syna: event-frame packet=64 bytes=35 before=7 mask=7
+syna: 00 00 00 00 00 00 00 03 10 08 02 db 07 1a 00 06 
+syna: 07 11 fa 02 e3 0a 19 00 07 07 12 44 03 c7 05 17 
+syna: 00 06 07 
+syna: event type=2 id=0 x=23681 y=41197
+syna: event type=2 id=1 x=34703 y=57094
+syna: event type=2 id=2 x=38073 y=30298
+syna: event-frame packet=120 bytes=26 before=7 mask=5
+syna: 00 00 00 00 00 00 00 02 10 b5 02 0f 06 0f 00 05 
+syna: 05 12 2b 04 47 04 0d 00 05 06 
+syna: event type=2 id=0 x=31560 y=31773
+syna: event type=3 id=1 x=40577 y=47363
+syna: event type=2 id=2 x=48593 y=22432
+syna: event-frame packet=122 bytes=8 before=5 mask=0
+syna: 00 00 00 00 00 00 00 00 
+syna: event type=3 id=0 x=31833 y=31671
+syna: event type=3 id=2 x=48593 y=22411
+syna: event-frame packet=123 bytes=17 before=0 mask=1
+syna: 00 00 00 00 00 00 00 01 10 44 03 f9 06 1c 00 06 
+syna: 08 
+syna: event type=1 id=0 x=38073 y=36567
+syna: event-frame packet=124 bytes=26 before=1 mask=3
+syna: 00 00 00 00 00 00 00 02 10 44 03 f9 06 1b 00 06 
+syna: 08 11 b5 03 81 09 1d 00 07 07 
+syna: event type=2 id=0 x=38073 y=36567
+syna: event type=1 id=1 x=43219 y=49842
+syna: event-frame packet=128 bytes=26 before=3 mask=3
+syna: 00 00 00 00 00 00 00 02 10 44 03 f9 06 1d 00 06 
+syna: 08 11 b5 03 81 09 1e 00 07 07 
+syna: event type=2 id=0 x=38073 y=36567
+syna: event type=2 id=1 x=43219 y=49842
+syna: event-frame packet=192 bytes=26 before=3 mask=3
+syna: 00 00 00 00 00 00 00 02 10 99 03 f5 04 1d 00 07 
+syna: 07 11 1c 04 db 07 1f 00 07 07 
+syna: event type=2 id=0 x=41944 y=25996
+syna: event type=2 id=1 x=47910 y=41197
+syna: event-frame packet=207 bytes=8 before=3 mask=0
+syna: 00 00 00 00 00 00 00 00 
+syna: event type=3 id=0 x=41989 y=26037
+syna: event type=3 id=1 x=47500 y=41177
+syna: event-frame packet=208 bytes=17 before=0 mask=1
+syna: 00 00 00 00 00 00 00 01 10 59 02 84 07 20 00 07 
+syna: 08 
+syna: event type=1 id=0 x=27370 y=39415
+syna: event-frame packet=210 bytes=26 before=1 mask=3
+syna: 00 00 00 00 00 00 00 02 10 59 02 84 07 23 00 07 
+syna: 08 11 f1 02 2b 0a 1a 00 07 07 
+syna: event type=2 id=0 x=27370 y=39415
+syna: event type=1 id=1 x=34293 y=53325
+syna: event-frame packet=256 bytes=26 before=3 mask=3
+syna: 00 00 00 00 00 00 00 02 10 b0 03 e1 06 18 00 06 
+syna: 07 11 4f 04 a0 09 17 00 06 07 
+syna: event type=2 id=0 x=42991 y=36076
+syna: event type=2 id=1 x=50232 y=50477
+syna: event-frame packet=279 bytes=17 before=3 mask=1
+syna: 00 00 00 00 00 00 00 01 10 d0 03 db 06 0a 00 04 
+syna: 06 
+syna: event type=2 id=0 x=44449 y=35953
+syna: event type=3 id=1 x=51325 y=50416
+syna: event-frame packet=281 bytes=8 before=1 mask=0
+syna: 00 00 00 00 00 00 00 00 
+syna: event type=3 id=0 x=44494 y=35953
+syna: event-frame packet=282 bytes=17 before=0 mask=1
+syna: 00 00 00 00 00 00 00 01 10 94 03 a6 07 23 00 08 
+syna: 08 
+syna: event type=1 id=0 x=41716 y=40111
+syna: event-frame packet=320 bytes=17 before=1 mask=1
+syna: 00 00 00 00 00 00 00 01 10 94 03 a6 07 31 00 0a 
+syna: 08 
+syna: event type=2 id=0 x=41716 y=40111
+syna: event-frame packet=333 bytes=8 before=1 mask=0
+syna: 00 00 00 00 00 00 00 00 
+syna: event type=3 id=0 x=41306 y=40009
+syna: event-frame packet=334 bytes=17 before=0 mask=1
+syna: 00 00 00 00 00 00 00 01 10 d9 02 de 09 1f 00 08 
+syna: 07 
+syna: event type=1 id=0 x=33200 y=51747
+syna: event-frame packet=335 bytes=26 before=1 mask=3
+syna: 00 00 00 00 00 00 00 02 10 d9 02 de 09 20 00 08 
+syna: 07 11 2d 02 5c 07 1e 00 07 08 
+syna: event type=2 id=0 x=33200 y=51747
+syna: event type=1 id=1 x=25366 y=38595
+syna: event-frame packet=384 bytes=26 before=3 mask=3
+syna: 00 00 00 00 00 00 00 02 10 3d 04 92 09 18 00 06 
+syna: 07 11 b7 03 d6 06 1a 00 06 07 
+syna: event type=2 id=0 x=49413 y=50190
+syna: event type=2 id=1 x=43310 y=35850
+syna: event-frame packet=420 bytes=17 before=3 mask=2
+syna: 00 00 00 00 00 00 00 01 11 21 04 d6 06 07 00 05 
+syna: 06 
+syna: event type=3 id=0 x=54012 y=50108
+syna: event type=2 id=1 x=48137 y=35850
+syna: event-frame packet=421 bytes=8 before=2 mask=0
+syna: 00 00 00 00 00 00 00 00 
+syna: event type=3 id=1 x=48137 y=35850
+syna: event-frame packet=422 bytes=17 before=0 mask=1
+syna: 00 00 00 00 00 00 00 01 10 f4 04 94 0b 10 00 06 
+syna: 05 
+syna: event type=1 id=0 x=57747 y=60720
+syna: event-frame packet=424 bytes=26 before=1 mask=3
+syna: 00 00 00 00 00 00 00 02 10 f4 04 94 0b 13 00 07 
+syna: 05 11 1c 02 d3 06 21 00 08 08 
+syna: event type=2 id=0 x=57747 y=60720
+syna: event type=1 id=1 x=24592 y=35789
+syna: event-frame packet=448 bytes=26 before=3 mask=3
+syna: 00 00 00 00 00 00 00 02 10 70 04 6a 0a 10 00 06 
+syna: 05 11 7b 02 32 07 22 00 08 07 
+syna: event type=2 id=0 x=51735 y=54615
+syna: event type=2 id=1 x=28919 y=37735
+syna: report-capture packets=1024 touch11=1024 rawc0=0 other=0 bad=0
+syna: event-summary saved=32 down=26 move=1850 up=24 maxcontacts=3 finalmask=3
+syna: restored four SPI pins; identify=1 appinfo=1
+syna: known-power completed=1 identify=1 retained=0; RESET low, AVDD low; IOVDD vote NOT restored; reboot required

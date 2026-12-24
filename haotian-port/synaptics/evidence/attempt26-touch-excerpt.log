@@ -1,0 +1,46 @@
+# Selected verbatim lines from live-log-122s.log
+# Full-source SHA256 da8514a6bff8a9cfb70559eca91e8ac0c096f16e49dd400235d80111ea6cbfe0
+haotian-syna: fixed IOVDD vote completed=1 retained=0 slot=2 (no voltage readback)
+haotian-syna: part S3910VA0A0-15.20
+haotian-syna: ready: S3910 1439x3199, max10; posting to annibale-touch
+com.apple.xpc.launchd|2026-12-11 07:50:20.958475 <Notice>: launchd logging initialized. name: com.apple.xpc.launchd pid: 1
+input26: standalone pid=33 device=/dev/annibale-touch callbacks=2
+input26: qos thread requested=33 set=0 get=0 class=33 relative=0
+input26: DeviceOpenedByEventSystem service=0x101830000
+input26: DeviceOpenedByEventSystem service=0x101830140
+input26: DeviceOpenedByEventSystem service=0x101830280
+input26: services registered (prox=0x101830280, ALS pending a real source); reading /dev/annibale-touch
+input26: touch detection mode 0xff
+haotian-syna: event=1 id=0 x=36524 y=39681
+haotian-syna: event=3 id=0 x=55105 y=35174
+haotian-syna: event=1 id=0 x=35431 y=34232
+haotian-syna: event=3 id=0 x=51872 y=32593
+haotian-syna: event=1 id=0 x=44995 y=23640
+haotian-syna: event=3 id=0 x=19583 y=16593
+haotian-syna: event=1 id=0 x=22543 y=1823
+haotian-syna: event=3 id=0 x=17989 y=18212
+2026-12-11 07:51:20.606455+0000 Sphaotian-syna: event=1 id=0 x=55060 y=880
+haotian-syna: event=3 id=0 x=51917 y=12537
+haotian-syna: event=1 id=0 x=37890 y=25832
+haotian-syna: event=3 id=0 x=39120 y=34457
+haotian-syna: event=1 id=0 x=41352 y=25546
+haotian-syna: event=3 id=0 x=39758 y=29377
+haotian-syna: event=1 id=0 x=40441 y=26857
+haotian-syna: event=3 id=0 x=35704 y=34047
+haotian-syna: event=1 id=0 x=39348 y=32408
+haotian-syna: event=3 id=0 x=42035 y=30176
+haotian-syna: event=1 id=0 x=39257 y=32245
+haotian-syna: packets=256 bad=0 down=11 move=235 up=10 mask=1
+haotian-syna: event=3 id=0 x=44312 y=28660
+haotian-syna: event=1 id=0 x=40623 y=32306
+haotian-syna: event=3 id=0 x=44449 y=28885
+haotian-syna: event=1 id=0 x=40714 y=31773
+haotian-syna: event=3 id=0 x=46771 y=27000
+haotian-syna: event=1 id=0 x=35796 y=48388
+haotian-syna: event=3 id=0 x=35796 y=48388
+haotian-syna: event=1 id=0 x=33928 y=39107
+haotian-syna: packets=512 bad=0 down=15 move=483 up=14 mask=1
+haotian-syna: event=3 id=0 x=12250 y=34723
+haotian-syna: event=1 id=0 x=28873 y=40767
+haotian-syna: event=3 id=0 x=8470 y=30831
+haotian-syna: packets=768 bad=0 down=22 move=725 up=21 mask=1

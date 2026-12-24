@@ -1,0 +1,131 @@
+# xnu-12377 内核云编译（haotian 第一阶段：原样构建 k90-port）
+#
+# 放置位置：你的 GitHub 仓库根目录 .github/workflows/kernel.yml（公开仓库用 macOS runner 免费）。
+#
+# 为什么必须 macOS：xnu-12377.121.6 的用户态/内核构建要 Apple clang + iPhoneOS SDK
+# （xnu26/deps-macos.sh 把 SDK 放到 xnu-deps/26/sdk/iPhoneOS.sdk）。容器线只能编 xnu-8796（iOS 16.5），
+# 与 26 根盘 ABI 不匹配，不能降级用。
+#
+# 第一阶段不改内核源码：haotian 与 annibale 同为 SM8750，CPU/GIC/显示（走 UEFI framebuffer）/
+# UFS 路径通用，K90 的内核原样即可验证「内核能起 + verbose 日志上屏 + 按时返回 loader」。
+# 差异驱动（触控：K90 goodix vs haotian Synaptics TCM-SPI；音频；Wi-Fi 固件）留到第二阶段，
+# 届时把改动放进本仓库的 haotian-port 分支，ref 换成它即可。
+#
+# 磁盘是主要风险：macOS runner 可用空间约 14 GB，而 xnu-src（含 BUILD/obj）+ xnu-deps（含 SDK）
+# 合计可超过 20 GB。步骤一先删旧 Xcode / 模拟器 runtime / DerivedData；仍不够时把 runner 换成
+# self-hosted，或在本地 Mac 上跑同一套命令。
+name: kernel-xnu12377
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "hackios-xnu-kernel 的分支（第一阶段 k90-port）"
+        default: k90-port
+      wifi:
+        description: "是否构建 ath12k Wi-Fi 驱动对象（yes/no；no 时 NO_WIFI=1，构建更快）"
+        default: "yes"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/kernel.yml"
+
+env:
+  KERNEL_REPO: https://github.com/iola1999/hackios-xnu-kernel
+  XNU_TAG: xnu-12377.121.6
+  MACHINE: BCM2837
+  KERNEL_CONFIG: DEVELOPMENT
+
+jobs:
+  kernel:
+    runs-on: macos-26          # Xcode 26.4/26.5 + iOS 26.5 SDK；若该标签不可用改 macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 释放磁盘
+        run: |
+          set -eux
+          df -h /
+          sudo rm -rf /Applications/Xcode_1[0-9]*.app \
+                      /Applications/Xcode_26.0*.app \
+                      /Library/Developer/CoreSimulator/Profiles/Runtimes/* \
+                      "$HOME/Library/Developer/Xcode/DerivedData" || true
+          df -h /
+
+      - name: 装 GNU make 与 nproc
+        run: |
+          set -eux
+          # build-macos.sh 用 ${MAKE:-gmake}；XNU 的 makefile 需要 GNU make 4.x
+          brew install make
+          gmake --version | head -1
+          # XNU 的 makedefs/MakeInc.cmd 用 `nproc` 决定 MAKEJOBS=--jobs=$(nproc)，
+          # macOS 没有这个命令（K90 作者的机器有 coreutils）。没有它会看到
+          # "gmake: nproc: No such file or directory" → "expr: syntax error"
+          # → "the '-j' option requires a positive integer argument"。
+          mkdir -p "$HOME/bin"
+          printf '#!/bin/sh\nexec sysctl -n hw.ncpu\n' > "$HOME/bin/nproc"
+          chmod +x "$HOME/bin/nproc"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          "$HOME/bin/nproc"
+
+      - name: 取内核仓库
+        run: |
+          set -eux
+          git clone --depth 1 -b "${{ github.event.inputs.ref || 'k90-port' }}" "$KERNEL_REPO" work/kernel
+          cd work/kernel
+          git rev-parse HEAD | tee /tmp/kernel-sha.txt
+
+      - name: 缓存 xnu-deps（SDK 与依赖源码）
+        uses: actions/cache@v4
+        with:
+          path: work/kernel/xnu-deps/26
+          key: xnu26-deps-${{ env.XNU_TAG }}-${{ hashFiles('work/kernel/xnu26/deps-macos.sh') }}
+          restore-keys: xnu26-deps-${{ env.XNU_TAG }}-
+
+      - name: apply.sh（Apple xnu + patches/series + xnu/files）
+        run: |
+          set -eux
+          cd work/kernel
+          bash xnu26/apply.sh
+          git -C xnu-src/$XNU_TAG log --oneline -1 || true
+
+      - name: deps stage1（依赖源码 + iPhoneOS SDK）
+        run: |
+          set -eux
+          cd work/kernel
+          bash xnu26/deps-macos.sh --stage1
+          df -h /
+
+      - name: exporthdrs（stage2 需要内核头）
+        run: |
+          set -eux
+          cd work/kernel
+          bash xnu26/build-macos.sh exporthdrs installhdrs
+
+      - name: deps stage2（libfirehose_kernel / libpthread_kext）
+        run: |
+          set -eux
+          cd work/kernel
+          bash xnu26/deps-macos.sh --stage2
+
+      - name: 构建内核
+        env:
+          NO_WIFI: ${{ github.event.inputs.wifi == 'no' && '1' || '' }}
+        run: |
+          set -eux
+          cd work/kernel
+          bash xnu26/build-macos.sh
+          K="xnu-src/$XNU_TAG/BUILD/obj/${KERNEL_CONFIG}_ARM64_${MACHINE}/mach.development.bcm2837"
+          ls -l "$K"
+          shasum -a 256 "$K" | tee kernel.sha256
+          file "$K"
+
+      - name: 上传内核
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-xnu12377-${{ github.event.inputs.ref || 'k90-port' }}
+          path: |
+            work/kernel/xnu-src/xnu-12377.121.6/BUILD/obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837
+            work/kernel/kernel.sha256
+          if-no-files-found: error

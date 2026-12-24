@@ -1,0 +1,22 @@
+#
+# haotian (Xiaomi 15 Pro) - UEFI 构建配置
+# 放到 Resources/Configs/haotian.toml，由 build_uefi.py -d haotian 读取。
+#
+# 与 dada.toml 的差别只有注释；四个值全部有实机依据：
+#   FD_BASE/FD_SIZE 来自官方 uefi.elf 的 PT_LOAD（p_paddr=0xA7000000, p_filesz=0x2B3000），
+#   BootShim 占 0xA7000000 起的 1 MiB，FD 从 0xA7100000 起 3 MiB。
+#
+
+[boot_shim]
+requires_kernel_header = true
+
+[uefi_fd]
+base = 0xA7100000
+size = 0x300000
+
+[boot_image_kernel]
+kernel_compression = "gzip"
+append_dtb         = true
+
+[boot_image]
+header_version = 4

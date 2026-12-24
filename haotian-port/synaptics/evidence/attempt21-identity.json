@@ -1,0 +1,21 @@
+{
+  "attempt": 21,
+  "source_log_sha256": "26d8ec934e9e4cf9a22013a5e9691d45507c79394fa1fa98dfd40dda97a49c0e",
+  "transport": "temporary loader GPIO bitbang with eGPIO APPS ownership",
+  "touchcomm_version": 1,
+  "firmware_mode": 1,
+  "part": "S3910VA0A0-15.20",
+  "packrat": 4432581,
+  "application_status": 0,
+  "config_id": "O2CT0034",
+  "max_report_config_bytes": 128,
+  "max_report_payload_bytes": 1708,
+  "max_x": 1439,
+  "max_y": 3199,
+  "max_objects": 10,
+  "rows": 17,
+  "columns": 38,
+  "physical_touch_reports_captured": 0,
+  "kernel_started": false,
+  "cleanup": "SPI CFG/OUT restored; RESET and AVDD held low; fixed IOVDD request not restored; reboot accepted, Android recovery pending"
+}

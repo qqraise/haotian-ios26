@@ -1,0 +1,22 @@
+## @file
+#  Package declaration for haotianPkg.
+#
+#  The package was empty upstream; the only reason it has content now is the GUID below.
+##
+
+[Defines]
+  DEC_SPECIFICATION = 0x00010005
+  PACKAGE_NAME      = haotianPkg
+  PACKAGE_GUID      = 8A4C1D2E-5F73-4B96-9C1A-7E3D6B05F842
+  PACKAGE_VERSION   = 1.0
+
+[Guids]
+  # Qualcomm USB configuration protocol, installed by UsbConfigDxe and consumed by UsbInitDxe.
+  #
+  # QcomPkg.dec does not declare it even though both drivers are QcomPkg binaries, so it has to
+  # live somewhere.  Declaring it in haotianPkg keeps it out of the shared package, where it
+  # would be visible to every QcomPkg consumer for the benefit of one driver.
+  #
+  # UsbCdcAcmDxe depexes on this so the dispatcher orders it after UsbConfigDxe; see the note
+  # in UsbCdcAcmDxe.inf.
+  gQcomUsbConfigProtocolGuid = { 0xE722B03F, 0xB250, 0x42CE, { 0x8E, 0xBD, 0x5B, 0xD5, 0x18, 0x12, 0xD0, 0x37 } }
