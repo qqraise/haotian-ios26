@@ -75,7 +75,7 @@
 
 1. **loader 执行期日志**：已实现运行期持续 USB `oem log`（`boot_autolock_monitor.py` 的 `compose_live_log`）；剩余缺口仅 core 0／瞬时 PMIC 复位时无 NVRAM 持久化 panic ring，及默认 `--fingerprint` 仍为过时值（上机必须显式传 `f61fa44841707782`）。
 2. **差异上传**：dada `oem dsu patch` 每次只传变化的 1 MB 片；我们每次重打整 payload。
-3. **构建产物固化**：`kernel.yml` 已接入 UniXNU 3 阶段链接与 minicrypto 补丁，B4 核心可复现流水线已通；剩余缺口是 `mc_ce_arm64.c` 其余向量函数 clobber 未补全（见 `build-preflight/evidence/20261225/mcce-clobber-audit.md` 逐函数清单）与 post-build 二进制门禁未建。
+3. **构建产物固化**：`kernel.yml` 已接入 UniXNU 3 阶段链接与 minicrypto 补丁，B4 核心可复现流水线已通；`mc_ce_arm64.c` 的 9 处向量 clobber 已于 2026-12-25 补齐并本机重编译通过（`cef51d39`，见 `build-preflight/evidence/20261225/local-build.md`），实机自测待验；剩余缺口是 post-build 二进制门禁未建。
 4. **测试覆盖**：已新增 `.github/workflows/check.yml`（push/PR 在 Ubuntu 跑 §6 主机测试＋`test_apply_minicrypto`＋Stage 1 结构测试）与 `build-preflight/verify_kernel_gates.py` 静态门禁，2026-12-25 本地全部通过（Ubuntu 首跑待验证）。
 
 ### 2026-12-25 基于 `haotian/dada-network@3a1cf60` 的主机侧优化（证据级：主机测试）

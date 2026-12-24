@@ -7,7 +7,13 @@
   1. `apply_board.py` 的 hot-reset 锚点误写 `GCC_PCIE_HOT_RST`，真实源码为 `card_hot_reset_register()`，原锚点计数为 0 直接报错。
   2. `unixnu_wifi_sta.c` 引用了 `nw_abi.h` 声明但 `nw_wifi.o` 未实现的动态信道表 getter，链接报 Undefined symbols；改为静态表（保留补齐的 5720 MHz），`test_apply_link.py` 同步改为反向断言。
 
+## mcce clobber 补齐与重编译（2026-12-25 晚）
+
+- `apply_minicrypto.py` 新增结构化变换：`mc_ce_arm64.c` 9 处 `#ifdef KERNEL` 清单与各自 `#else` 清单对齐（审计见 `mcce-clobber-audit.md`），计数断言 9 且幂等；`test_apply_minicrypto.py` 增加反向用例。
+- 在同一构建树重编译通过，产物 SHA256 更新为 **`cef51d39…`**（`mach.development.bcm2837`，21 MB，arm64，0 error）。
+- SHA-512 标量短路仍保留（云端已验证路径，不在本轮冒险改动）；CE 路径的 AES/SHA-256/pmull clobber 已补。
+
 ## 未解决（不影响「已编译」，影响上机）
 
-- `mc_ce_arm64.c` 的 AES/pmull/SHA-256 NEON clobber 仍缺（见 `mcce-clobber-audit.md`）；按既有经验，本机构建的核心上机可能触发 minicrypto 自测 panic，**未上机验证前不得写「可启动」**。
+- clobber 是否真是此前本地核心自测 panic 的全部原因、补齐后 CE 路径在 SM8750 上是否自测通过，仍需**实机日志**验证；未上机前不得写「可启动」。
 - 本机为 Apple Silicon 原生构建，CI 为 `macos-26-intel` 交叉编译；产物仅在此机/此树有效，换机需按 `kernel.yml` 重建。

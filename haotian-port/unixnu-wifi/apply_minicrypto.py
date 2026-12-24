@@ -10,6 +10,7 @@ kernel source is stored in this repository.
 
 usage: apply_minicrypto.py <kernel-tree>
 """
+import re
 from pathlib import Path
 import sys
 
@@ -25,6 +26,36 @@ REPLACEMENT = (
 )
 
 
+# The #ifdef KERNEL clobber lists in mc_ce_arm64.c omit every NEON register the
+# inline asm writes (audit: build-preflight/evidence/20261225/mcce-clobber-audit.md).
+# Align each KERNEL list with its #else list. 9 sites; mc_ce_rndr has no #ifdef.
+KERNEL_CLOBBER = re.compile(
+    r"#ifdef KERNEL\n(?P<kernel>[^\n]*\n)#else\n(?P<user>[^\n]*\n)#endif\n")
+EXPECTED_CLOBBER_SITES = 9
+
+
+def fix_mcce_clobbers(text):
+    """Return (new_text, sites_fixed). Idempotent: aligned sites are left alone."""
+    fixed = 0
+    aligned = 0
+
+    def repl(m):
+        nonlocal fixed, aligned
+        if '"v' not in m.group("user"):
+            return m.group(0)
+        if m.group("kernel") == m.group("user"):
+            aligned += 1
+            return m.group(0)
+        fixed += 1
+        return "#ifdef KERNEL\n" + m.group("user") + "#else\n" + m.group("user") + "#endif\n"
+
+    new = KERNEL_CLOBBER.sub(repl, text)
+    if fixed + aligned != EXPECTED_CLOBBER_SITES:
+        raise ValueError(f"mc_ce_arm64.c: {fixed + aligned} vector clobber sites, "
+                         f"expected {EXPECTED_CLOBBER_SITES}")
+    return new, fixed
+
+
 def apply_tree(root):
     root = Path(root)
     paths = [root / "xnu/files/osfmk/minicrypto/mc_digests.c",
@@ -35,6 +66,15 @@ def apply_tree(root):
         if "haotian: the CE SHA-512 path" not in text:
             text = replace_once(text, ANCHOR, REPLACEMENT)
             path.write_text(text)
+        changed.append(path)
+    for path in (root / "xnu/files/osfmk/minicrypto/mc_ce_arm64.c",
+                 root / "xnu-src/xnu-12377.121.6/osfmk/minicrypto/mc_ce_arm64.c"):
+        if not path.is_file():
+            continue
+        text = path.read_text()
+        new, fixed = fix_mcce_clobbers(text)
+        if fixed:
+            path.write_text(new)
         changed.append(path)
     return changed
 
