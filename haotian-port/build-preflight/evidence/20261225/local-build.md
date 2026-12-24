@@ -13,7 +13,8 @@
 - 在同一构建树重编译通过，产物 SHA256 更新为 **`cef51d39…`**（`mach.development.bcm2837`，21 MB，arm64，0 error）。
 - SHA-512 标量短路仍保留（云端已验证路径，不在本轮冒险改动）；CE 路径的 AES/SHA-256/pmull clobber 已补。
 
-## 未解决（不影响「已编译」，影响上机）
+## 上机验证（2026-12-25，实机日志）
 
-- clobber 是否真是此前本地核心自测 panic 的全部原因、补齐后 CE 路径在 SM8750 上是否自测通过，仍需**实机日志**验证；未上机前不得写「可启动」。
+- `16a6c312` 打包内核 + `ramdisk-audio-d27.apfs`（`bbaa09e3`）→ 载荷 `996a1366`，`--audio`、fingerprint `f61fa44841707782`，300 s 轮次：`survived=300 s`、无 panic、`FIPSPOST 24/24 PASSED (94 ms)`、`oem stop` 后 `android_restored=true`。详见 [ondevice-run1.md](ondevice-run1.md)。
+- 结论：补齐 9 处 clobber 后本机编译内核实机可启动且加密自测全过，**已升级为「实机日志」**（未做交互与长测）。
 - 本机为 Apple Silicon 原生构建，CI 为 `macos-26-intel` 交叉编译；产物仅在此机/此树有效，换机需按 `kernel.yml` 重建。

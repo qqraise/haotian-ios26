@@ -16,6 +16,7 @@
 | C2 感测器 | **实机日志通过（60 s）** | 本机 508 档设定／校准树经 `build_ramdisk.py --sensors-dir` 打入 RAM 盘；SUID `registry`/`accel`/`ambient_light`/`proximity` 均 `count=1`，收到 accel／ALS／proximity 事件，`input26` dispatch；`android_restored: true`。残留 `apps_std` ext 33（ftrunc/frename）ENOSYS 非阻塞。见 [c2-sensor-success.md](haotian-port/sensors/evidence/20261224/c2-sensor-success.md) |
 | 触控拖曳／绘图／截图 | **已确认**（B2 内） | 回归时再开 `haotian_input_trace=1` |
 | P0 工程加固 | **主机测试通过**（2026-12-24） | P0.1 GPU 输入硬检查（RAM 盘/载荷缺 `gen80000_zap.mbn` 或非 arm64e `libannibaleair.dylib` 即失败；`lipo -archs`/`otool -D` 交叉核对）；P0.2 `/private/var` 写满判读入 `ROOTCAUSE` 与监控说明；P0.3 staging 目录显式 `0755` 并加 `umask 077` 测试；P0.4 判据模板见 [acceptance/README.md](haotian-port/acceptance/README.md)（铃声听感用户反馈手动预览无声、未通过，待单变因诊断轮；C1 截图/C2 外观/Metal 验收待用户+实机）。见 [p0-engineering.md](haotian-port/build-preflight/evidence/20261224/p0-engineering.md) |
+| 2026-12-25 本机内核（mcce clobber 补齐后）上机验证 | **实机日志通过（300 s）** | 本机复现 `kernel.yml` 编译（原始 `cef51d39`、打包 `16a6c312`），配 `ramdisk-audio-d27.apfs`（`bbaa09e3`）与 `--audio` 载荷 `996a1366`；300 s `running` 无 panic，`FIPSPOST all tests PASSED (94 ms)` 24/24，`minicrypto: CE caps: AES=1 PMULL=1 SHA1=1 SHA256=1 SHA512=1 RNDR=1`；`oem stop` 后 `returned 1441954 0`、`android_restored=true`。S1.2 `request 2 answered for MessagesBlastDoo[260]` 已进入实机，但窗口内仍见 1 次 `EXC_GUARD` 与多 PID，未读崩溃报告，**不宣称 BlastDoor 清零**。见 [ondevice-run1.md](haotian-port/build-preflight/evidence/20261225/ondevice-run1.md) |
 | 振动／相机／行动网路／影片硬解 | **未做** | 各为独立移植工作，开工前先写方案 |
 
 ## 二、关键验证产物（SHA256 前 8 码）
