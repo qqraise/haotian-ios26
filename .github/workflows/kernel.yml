@@ -205,6 +205,11 @@ jobs:
           python3 haotian-port/haptics/apply_kernel.py work/kernel
           python3 haotian-port/haptics/test_apply_kernel.py work/kernel
 
+      - name: Add opt-in CPU boot turbo (cpufreq_boot_turbo=1)
+        run: |
+          python3 haotian-port/cpufreq-turbo/apply_kernel.py work/kernel
+          python3 haotian-port/cpufreq-turbo/test_apply_kernel.py work/kernel
+
       - name: UniXNU haotian board inputs (stage 2a; no component link)
         run: |
           set -eux
