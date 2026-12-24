@@ -6,7 +6,7 @@
 
 | 任务 | 现况 | 证据／备注 |
 |---|---|---|
-| B1 稳定性 | **已通过** | 连续 2 × 900 s 不掉线；loader `dsu-batt-ab-03`（直接 PSCI reboot，提交 `b097525`），镜像 `30ee1db2…` |
+| B1 稳定性 | **已通过** | 连续 2 × 900 s 不掉线；loader `dsu-batt-ab-03`（直接 PSCI reboot，提交 `b097525`），镜像 `30ee1db2…`。2026-12-24 又用正式 `payload-audio-d27-final.bin`（`0f43c130`）再跑 1 × 900 s 通过：91 采样点全 `running`、`android_restored: true`、音频 PCM `sent 991 done 991`。见 [regression-900s.md](haotian-port/audio/evidence/20261224/regression-900s.md) |
 | B2 音乐／相簿／电话／拖曳／绘图／截图 | **已通过** | 用户确认；560 按需服务＋sb26 D27AP 双地址回退 `8e13a2d6` |
 | B3 喇叭 | **已通过（实机日志＋用户确认）** | TDM lane 1／GPIO124；`b3-inputpoll-run2` T 峰值 18397、B 峰值 17555，T→B→both、无保护停止；重播 `b3-tone-listen2` 后用户确认「可以了」。见 [input-poll.md](haotian-port/audio/evidence/20261224/input-poll.md) |
 | 系统铃声路由 | **实机日志通过，待人工听感** | 23G90 系统盘为 `iPhone14,7`／`D27AP`，音频身份 shim 改为 `D27AP`／`AcousticID 8008`／`MG 0x557f4651`；`audio-d27-final-run1` 110 s：`route: 1 output`（Speaker）、`queue-start 0`、PCM `sent 957 done 957`、双功放待机。见 [d27-identity-route.md](haotian-port/audio/evidence/20261224/d27-identity-route.md) |
