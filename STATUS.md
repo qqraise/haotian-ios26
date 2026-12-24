@@ -9,7 +9,7 @@
 | B1 稳定性 | **已通过** | 连续 2 × 900 s 不掉线；loader `dsu-batt-ab-03`（直接 PSCI reboot，提交 `b097525`），镜像 `30ee1db2…`。2026-12-24 又用正式 `payload-audio-d27-final.bin`（`0f43c130`）再跑 1 × 900 s 通过：91 采样点全 `running`、`android_restored: true`、音频 PCM `sent 991 done 991`。见 [regression-900s.md](haotian-port/audio/evidence/20261224/regression-900s.md) |
 | B2 音乐／相簿／电话／拖曳／绘图／截图 | **已通过** | 用户确认；560 按需服务＋sb26 D27AP 双地址回退 `8e13a2d6` |
 | B3 喇叭 | **已通过（实机日志＋用户确认）** | TDM lane 1／GPIO124；`b3-inputpoll-run2` T 峰值 18397、B 峰值 17555，T→B→both、无保护停止；重播 `b3-tone-listen2` 后用户确认「可以了」。见 [input-poll.md](haotian-port/audio/evidence/20261224/input-poll.md) |
-| 系统铃声路由 | **实机日志通过，待人工听感** | 23G90 系统盘为 `iPhone14,7`／`D27AP`，音频身份 shim 改为 `D27AP`／`AcousticID 8008`／`MG 0x557f4651`；`audio-d27-final-run1` 110 s：`route: 1 output`（Speaker）、`queue-start 0`、PCM `sent 957 done 957`、双功放待机。见 [d27-identity-route.md](haotian-port/audio/evidence/20261224/d27-identity-route.md) |
+| 系统铃声路由 | **实机日志通过；用户实测设定页铃声试听无声（未通过）** | 23G90 系统盘为 `iPhone14,7`／`D27AP`，音频身份 shim 改为 `D27AP`／`AcousticID 8008`／`MG 0x557f4651`；`audio-d27-final-run1` 110 s：`route: 1 output`（Speaker）、`queue-start 0`、PCM `sent 957 done 957`、双功放待机——但该 PCM 来自 rc.jobs 自动 `sound_test`（系统音 1100，媒体上下文）。2026-12-24 用户实测：设定→声音与触感→铃声→试听，音量最大仍无声；铃声预览是 ringer 会话，与自动测试不同路径。诊断轮 run1（实机日志）：点击试听时刻**零 PCM 写入**→缺口在「会话→功放」段；疑点 audiomxd 崩溃机制已定（崩溃报告）：RPCTimeout——`.set DiscoveryMode` 处理 30 s 无应答，阻塞于被 launchd 限流的 `endpointmanager.xpc`；并发 airplayd 启动崩溃环（跨启动持续）。见 [d27-identity-route.md](haotian-port/audio/evidence/20261224/d27-identity-route.md)、[ringer-diag-run1.md](haotian-port/audio/evidence/20261224/ringer-diag-run1.md)、[audiomxd-rpctimeout-rootcause.md](haotian-port/audio/evidence/20261224/audiomxd-rpctimeout-rootcause.md) 与 [audio/STATUS.md](haotian-port/audio/STATUS.md) |
 | B4 Wi-Fi | **已通过（实机日志＋用户确认）** | 完整 UniXNU Ath12kWifi 栈；用户在设定页连上 WPA2-PSK 后确认 Safari 可开网页；22,112 封包送出／41,338 收到（约 52.6 MB）、dropped 0、无 panic、Android `_a` 恢复。仅验证 WPA2-PSK（CCMP）。见 [device-run-b4-pass.md](haotian-port/unixnu-wifi/evidence/20261224/device-run-b4-pass.md) |
 | B5 蓝牙 | **已通过（实机日志）** | `bluetooth_a` 为 `brh*`（WCN7861 Peach v2）；PERI 全流程→`tmel_peach_20.elf`→ACTIVATE BT→HCI reset→LE scan，`bt: done: … 29 LE devices in 10 s`、`android_restored: true`。iOS `bluetoothd`（`bt=4`）用户态未做。见 [b5-device-run.md](haotian-port/bluetooth/evidence/20261224/b5-device-run.md) |
 | C1 身份 `v57` | **实机日志通过（180 s）** | `identity v57`／`V57AP`／`Darwin 25.6.0 iPhone18,3`、`Misconfigured` 0 次、B3 测试音正常；UI 目视截图可补。见 [c1-v57-run2.md](haotian-port/persist-var/evidence/20261224/c1-v57-run2.md) |
@@ -65,7 +65,7 @@
 ### 已通过项目的收尾确认
 
 - **Wi-Fi**：只验证 WPA2-PSK（CCMP）；WPA3/SAE、TKIP group key 未实作；断线重连、休眠唤醒等长期稳定性未验证。
-- **音讯**：系统铃声路由已达实机日志级，用户人工听感确认待补；通话上行（mic）未验证。
+- **音讯**：系统铃声路由实机日志级，但 2026-12-24 用户实测设定页铃声试听无声（音量最大）；诊断轮 run1 已定方向——点击时刻零 PCM，缺口在「会话→功放」段；崩溃报告定因：audiomxd 被 RPCTimeout 杀（`.set DiscoveryMode` 30 s 无应答，阻塞于被 launchd 限流的 `endpointmanager.xpc`），并发 airplayd 启动崩溃环（跨启动持续）。见 [ringer-diag-run1.md](haotian-port/audio/evidence/20261224/ringer-diag-run1.md)、[audiomxd-rpctimeout-rootcause.md](haotian-port/audio/evidence/20261224/audiomxd-rpctimeout-rootcause.md)；通话上行（mic）未验证。
 - **C1 身份 v57**：日志级通过；设定页／状态列目视截图未补。
 - **C2 感测器**：UI 自动旋转、环境光调亮度的实际外观未人工确认；`apps_std` ext 33 ENOSYS 残留可补。
 - **Metal/GPU**：需做一次明确验收（帧率／合成路径），确认是否达到 annibale 的 Metal 硬体加速（freedreno 路线）同等程度。
