@@ -83,3 +83,7 @@
 2. 再做蓝牙用户态（`bt=4`）与 Wi-Fi WPA3——延续现有栈。
 3. 相机／硬解／振动各立独立方案（开工前写方案给用户选）。
 4. 固化分区＋双系统选单留到最后，且必须先取得用户对 `/data` 缩容的明确同意与备份。
+
+## 四、待实机验证的优化
+
+- **开发版后台 ktrace 门控（`ktrace-bg`）**：参考 `Chiron525/ios-27.2-on-xiaomi15ultra`（Boot 444 / Wave 85）的 `native-ktrace-bg-policy` 与 direct-config 补丁，在 `xnu-12377.121.6/bsd/kern/kern_ktrace.c` 默认拒绝 `tailspind` 后台 ktrace（约 100 MiB kdebug 缓冲＋10 ms 全系统 kperf 采样），仅 `ktrace-bg=1` 恢复；前台 ktrace／Instruments／sample／spindump 不受影响。主机测试通过，**尚未编译、未上机**。见 [README](haotian-port/ktrace-bg/README.md) 与 [证据](haotian-port/ktrace-bg/evidence/20261224/host-test.md)。

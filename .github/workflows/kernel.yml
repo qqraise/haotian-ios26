@@ -78,6 +78,11 @@ jobs:
       - name: haotian minicrypto SHA-512 scalar fallback
         run: python3 haotian-port/unixnu-wifi/apply_minicrypto.py work/kernel
 
+      - name: Gate background ktrace (tailspind) behind ktrace-bg=1
+        run: |
+          python3 haotian-port/ktrace-bg/apply_kernel.py work/kernel
+          python3 haotian-port/ktrace-bg/test_apply_kernel.py work/kernel
+
       - name: 应用 haotian Synaptics 触控
         run: python3 haotian-port/synaptics/apply_kernel.py work/kernel
 
