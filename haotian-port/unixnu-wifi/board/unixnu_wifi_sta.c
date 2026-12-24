@@ -1425,35 +1425,9 @@ u_ops_state(struct annibale_sta_state *state)
 static unsigned
 u_ops_channels(struct annibale_sta_channel *channels, unsigned most)
 {
-	/* S3.1：优先用组件的动态信道表（跟随固件监管域），取不到才回退静态表。
+	/* S3.1：信道表直接用静态表。组件头声明的动态信道表 getter 未在
+	 * nw_wifi.o 中实现（2026-12-25 本地链接实测 Undefined symbols），故不引用；
 	 * 静态表补齐 5720 MHz（UNII-2E 开放信道，旧表在 5700 与 5745 之间漏了它）。 */
-	struct nw_wifi_channel dyn[NW_WIFI_CHANNELS_MAX];
-	char alpha2[4];
-	int got = nw_wifi_channels_get(dyn, NW_WIFI_CHANNELS_MAX, alpha2);
-
-	if (got > 0) {
-		unsigned n = 0;
-
-		for (int i = 0; i < got && n < most; i++) {
-			unsigned flags = 0;
-
-			if (dyn[i].flags & NW_CHAN_DISABLED) {
-				continue;
-			}
-			if (dyn[i].flags & NW_CHAN_NO_IR) {
-				flags |= ANNIBALE_STA_CHANNEL_PASSIVE;
-			}
-			if (dyn[i].flags & NW_CHAN_RADAR) {
-				flags |= ANNIBALE_STA_CHANNEL_RADAR;
-			}
-			channels[n].frequency = (uint16_t)dyn[i].freq_mhz;
-			channels[n].flags = flags;
-			n++;
-		}
-		if (n != 0) {
-			return n;
-		}
-	}
 	static const uint16_t freqs[] = {
 		2412, 2417, 2422, 2427, 2432, 2437, 2442, 2447, 2452, 2457, 2462, 2467, 2472,
 		5180, 5200, 5220, 5240, 5260, 5280, 5300, 5320, 5500, 5520, 5540, 5560,

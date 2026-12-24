@@ -61,7 +61,7 @@ LTR_CALL_NEW = ('\tprintf("pcie: BAR0 assigned: %#010x %#010x, command %#06x; th
                 '\t    ep_bar1, ep_conf(0x04) & 0xffff, base, last);\n'
                 '\thaotian_wifi_ltr_apply();\n'
                 '}\n')
-HOT_RST_ANCHOR = "\tcard_wr(GCC_PCIE_HOT_RST, card_rd(GCC_PCIE_HOT_RST) | 0x10);\n\tms(5);\n"
+HOT_RST_ANCHOR = "\tcard_wr(card_hot_reset_register(), card_rd(card_hot_reset_register()) | 0x10);\n\tms(5);\n"
 HOT_RST_NEW = HOT_RST_ANCHOR + "\t{ extern void haotian_wifi_ltr_apply(void); haotian_wifi_ltr_apply(); }\n"
 
 AMSS_ANCHOR = ('\tlast = last == NULL ? name : last + 1;\n'
