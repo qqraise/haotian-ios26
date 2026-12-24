@@ -83,3 +83,7 @@
 2. 再做蓝牙用户态（`bt=4`）与 Wi-Fi WPA3——延续现有栈。
 3. 相机／硬解／振动各立独立方案（开工前写方案给用户选）。
 4. 固化分区＋双系统选单留到最后，且必须先取得用户对 `/data` 缩容的明确同意与备份。
+
+## 四、待实机验证的优化
+
+- **CPU 启动加速（`cpufreq_boot_turbo=1`）**：参考 `Chiron525/ios-27.2-on-xiaomi15ultra`（commit `2c940f80`）的 `bootActive` 启动档位，在 `annibale_cpufreq.c` 加入 opt-in 分支（前 75 s，首次触摸且过 25 s 结束），仍受现有 `cpufreq_mhz`／sustained 上限与 TSENS 温控裁剪。主机模拟测试通过（含上游 `test-annibale-cpufreq.py`、`test-annibale-perf3.py`），**尚未编译、未上机**。见 [README](haotian-port/cpufreq-turbo/README.md) 与 [证据](haotian-port/cpufreq-turbo/evidence/20261224/host-test.md)。
