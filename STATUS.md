@@ -72,9 +72,9 @@
 
 ### 工程流程差距（`upstream-flows.md` 结论仍适用）
 
-1. **loader 执行期日志**：dada 的 loader 在内核运行期间持续服务 USB（每 4 s 抓 1 MB ring）；我们旧 loader `result` 阻塞，wedge 即丢日志——迭代速度最大瓶颈。
+1. **loader 执行期日志**：已基本补齐——运行期 `oem log` 已由 `compose_live_log`（`loader_06_usb_entry.inc`）持续组帧，监控脚本 `boot_autolock_monitor.py` 定期抓取；剩余缺口是 core 0／瞬时 PMIC 复位时无 NVRAM 持久化 panic ring。
 2. **差异上传**：dada `oem dsu patch` 每次只传变化的 1 MB 片；我们每次重打整 payload。
-3. **构建产物固化**：B4 最终核心 `95da499c…` 只留 `.tmp`、换机器即丢；应把构建流程（含 `mc_ce_arm64.c` clobber 修补）正式化进 CI，让验证过的核心可复现。
+3. **构建产物固化**：`kernel.yml` 已接入 `apply_minicrypto.py` 与 UniXNU 三阶段链接，B4 核心 `95da499c…` 的构建流程部分正式化；剩余缺口是 `test_apply_minicrypto.py` 未接入 CI、`mc_ce_arm64.c` 其余 4 处 `#ifdef KERNEL` NEON clobber 核查，以及 `build-manifest.json`＋post-build 二进制门禁。
 4. **测试覆盖**：`minicrypto` clobber 这类「本地编译才炸」的问题，应有能拦住的 CI 检查。
 
 ### 建议顺序

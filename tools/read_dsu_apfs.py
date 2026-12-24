@@ -34,7 +34,7 @@ CHUNK = 1024 * 1024
 CACHE_CHUNKS = 64
 READ_BUDGET = 1024 * 1024 * 1024
 MAX_FILE = 64 * 1024 * 1024
-DSU_FINGERPRINT = 'aefd51cae6dc43a4'
+DSU_FINGERPRINT = 'f61fa44841707782'  # 本机 DSU 指纹；换机须重新获取
 VOLUME_COMMAND = {'system': 'read', 'var': 'varread'}
 
 

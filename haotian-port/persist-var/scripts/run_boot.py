@@ -12,7 +12,7 @@ ap.add_argument('--adb', default='adb')
 ap.add_argument('--fastboot', default='fastboot')
 ap.add_argument('--loader-image', type=pathlib.Path, required=True)
 ap.add_argument('--payload', type=pathlib.Path, required=True)
-ap.add_argument('--fingerprint', default='aefd51cae6dc43a4', help='16-hex-char DSU lp_metadata fingerprint')
+ap.add_argument('--fingerprint', default='f61fa44841707782', help='16-hex-char DSU lp_metadata fingerprint (default: this phone; re-fetch on another device)')
 ap.add_argument('--android-slot', default='auto', choices=('auto', '_a', '_b'),
                 help='expected Android slot suffix (auto detects current active slot before reboot)')
 ap.add_argument('--loader-version', default='dsu-persist-02', help='required version-bootloader')

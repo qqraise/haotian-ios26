@@ -28,8 +28,8 @@ ap.add_argument('--out', type=pathlib.Path, default=None)
 ap.add_argument('--stay', action='store_true')
 ap.add_argument('--loader-version', action='append',
                 help='accepted version-bootloader value; repeat for several')
-ap.add_argument('--fingerprint', default='aefd51cae6dc43a4',
-                help='16-hex-char DSU lp_metadata fingerprint')
+ap.add_argument('--fingerprint', default='f61fa44841707782',
+                help='16-hex-char DSU lp_metadata fingerprint (default: this phone; re-fetch on another device)')
 ap.add_argument('--android-slot', default='auto', choices=('auto', '_a', '_b'),
                 help='expected Android slot suffix on recovery (auto detects current active slot before reboot)')
 a = ap.parse_args()

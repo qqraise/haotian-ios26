@@ -56,7 +56,7 @@ A1–A6（基础工程）、B1–B5（稳定性／服务／音频／Wi-Fi／蓝�
 | 档案 | SHA256 | 来源 |
 |---|---|---|
 | `Mu-haotian-dsu-batt-ab-03.img` | `30ee1db2` | 本机重建 loader（直接 PSCI reboot，提交 `b097525`）；当前正式加载器 |
-| DSU 系统盘指纹 | `f61fa44841707782` | 只适用这台手机；监控脚本必须 `--fingerprint` 传入 |
+| DSU 系统盘指纹 | `f61fa44841707782` | 只适用这台手机；脚本默认值已是此值，换机须重新获取并 `--fingerprint` 传入 |
 | `ramdisk-combined.apfs` | `b82c4d1b` | 旧构建机 `~/haotian-tests/20261215-combined/` |
 | `ramdisk-services-sb26.apfs` | `bccf8b32` | 560 服务＋sb26 D27AP 修复 dylib `8e13a2d6` |
 | `ramdisk-wifi-sb26.apfs` | `f30ea68c` | 同上＋PEACH 固件 17 项 |
@@ -87,7 +87,7 @@ A1–A6（基础工程）、B1–B5（稳定性／服务／音频／Wi-Fi／蓝�
 - Mac（Apple Silicon）：`adb`、`fastboot` 在 PATH。脚本需要 Python 3.10 以上；本机用 Homebrew `/opt/homebrew/bin/python3`（3.14），系统 `/usr/bin/python3` 是 3.9.6，跑测试前先把 `/opt/homebrew/bin` 放到 PATH 前面。
 - 本机没有 `gmake`、`nproc`、`xnu-deps/26` 快取，正式内核以云端 CI 为准；本地 CI 建出的核心若未补 `mc_ce_arm64.c` 的 `v0..v4` clobber 会 `minicrypto sha384 self-test` panic（此修补不在本仓库，见 STATUS 工程差距 4）。
 - 内核 CI：`.github/workflows/kernel.yml`（`kernel-xnu12377`，`macos-26-intel` 交叉编 ARM64，`wifi=yes` 约 23 分钟）。历史轮次跑在临时仓库 `qqraise/haotian-ios26-ci-tmp` 的 `work/ios26-stabilize` 分支；新仓库的改动要在本仓库触发或按同样方式镜像。用户态 CI 在 `to-mid/haotian-kernel-ci`（指引副本在 `github-kernel-repo/`）。
-- 手机目前 Android 活动槽 `_a`、已开 USB 侦错。进 iOS 后 adb 不通是正常的，改用 `fastboot -s <loader 序号>`。上机轮次用 `haotian-port/autoreboot-fix-20261215/scripts/boot_autolock_monitor.py`，必须带 `--fingerprint f61fa44841707782`（默认指纹已过时，漏传会报 `pinned, aligned DSU metadata not found`）。
+- 手机目前 Android 活动槽 `_a`、已开 USB 侦错。进 iOS 后 adb 不通是正常的，改用 `fastboot -s <loader 序号>`。上机轮次用 `haotian-port/autoreboot-fix-20261215/scripts/boot_autolock_monitor.py`，默认 `--fingerprint f61fa44841707782` 已为本机值；换机须重新获取并显式传入，指纹不符会报 `pinned, aligned DSU metadata not found`。
 - 内核运行中可用 `oem log`、`getvar result`、`oem screenshot`、`oem stop`，不能 `stage`。`oem sh` 曾经只被接受、没有输出，不要依赖它。
 
 主机测试（不需要手机和固件，改动前后都要跑）：

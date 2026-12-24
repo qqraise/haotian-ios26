@@ -9,7 +9,7 @@
 
 | 项目 | 结果 | 证据 |
 |---|---|---|
-| `/private/var` 固化 | ✅ APFS on DSU `userdata_gsi`，重启后数据保留 | `evidence/20261215/kernel-combined-boot.log`：`DATA-VOLUME-MODE: PERSISTENT APFS`、`PERSIST-MARKER: /private/var/db/.haotian-persist-boots = 3` |
+| `/private/var` 固化 | ✅ APFS on DSU `userdata_gsi`，重启后数据保留 | `kernel-combined-boot.log`（已归档至档案仓库 `qqraise/haotian-ios26-port`）：`DATA-VOLUME-MODE: PERSISTENT APFS`、`PERSIST-MARKER: /private/var/db/.haotian-persist-boots = 3` |
 | 连续重启 | ✅ boot1 写入 1，boot2 读到并写 2，combined3 写 3 | `verification.json`、`kernel-boot2.log` |
 | 120 Hz 修复 | ✅ 合并内核包含 host-manual 修复并在启动参数开启 | 日志：`HOST_MANUAL enabled ctl=0 intf=1 auto=00000001 vsync=00180031 posted_start_per_present=1` |
 | 触控 | ✅ Synaptics S3910 驱动就绪 | 日志：`haotian-syna: ready: S3910 1439x3199, max10; posting to annibale-touch` |
@@ -55,7 +55,7 @@ kernel SHA256 `1e237a59…`）；随后提交 `ddb240f` 只改了音频兼容源
 电量采样隔离、音量加 GPIO6 上拉、按键路径观测、显示计数/MAFR/时钟/主机触发实验、
 host-manual 呈现修复、Wi-Fi SSC、CS35L43 音频候选。
 
-组合启动参数要点（完整参数见 `evidence/20261215/payload-manifest.json`）：
+组合启动参数要点（完整参数见档案仓库 `qqraise/haotian-ios26-port` 的 `payload-manifest.json`）：
 
 ```
 root_apfs=ufs_dsu_system ufs=2 ufs_native=0 bootcpu=1        # 不再有 dsu_ramvar=1
@@ -111,7 +111,7 @@ python3 scripts/build_payload.py --workdir <workdir>
 # 6. 临时启动加载器并绑定 DSU（Android B 槽 -> bootloader -> fastboot boot）
 fastboot -s <device-serial> boot Mu-haotian-dsu-persist.img
 fastboot -s xnuloader getvar version-bootloader          # 期望包含 dsu-persist-02
-fastboot -s xnuloader oem dsu demand aefd51cae6dc43a4
+fastboot -s xnuloader oem dsu demand f61fa44841707782   # 本机 DSU 指纹；换机须重新获取
 
 # 7. 首次准备 userdata_gsi（仅第一次；写入范围被加载器限制在 userdata_gsi extents 内）
 python3 scripts/provision_var.py --patches-dir varpatches --zero
@@ -134,7 +134,7 @@ python3 scripts/run_boot.py --android-serial <device-serial> \
 | `helper/init_mount.inc` | 修改后的 helper 挂载逻辑：持久 APFS 挂载、失败回退 RAM、`DATA-VOLUME-MODE` 与 `PERSIST-MARKER` |
 | `scripts/` | 重装镜像、helper 重建、var 补丁生成、载荷组装、首次准备、启动取证脚本 |
 | `varpatches/` | 2 GiB 空 APFS 容器的 4 段非零块补丁与 `manifest.json` |
-| `evidence/20261215/` | `verification.json`、启动日志、构建/载荷 manifest |
+
 | `Mu-haotian-dsu-persist.img` | 已装好的加载器 boot 镜像 |
 
 ## 未完成/注意

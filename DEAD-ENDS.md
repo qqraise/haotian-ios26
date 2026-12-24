@@ -46,7 +46,7 @@
 
 - **本机交叉编译内核**：正式版仍以云端 CI 为准（本机缺 `gmake`、`nproc`、`xnu-deps/26` 快取，冷启动哈希与已验证产物不一致）。若用本地 CI，本地工作树必须补 `xnu/files/osfmk/minicrypto/mc_ce_arm64.c` 的 `v0..v4` clobber（未提交本仓库），否则上机 panic `minicrypto: sha384 self-test failed`；勿把未补的本地核心上机。
 - **放宽 `apply_kernel.py` 的锚点检查**：不要。改锚点必须同步改能在主机上跑、改回旧值会失败的测试。
-- **DSU 指纹**：监控脚本默认值 `aefd51cae6dc43a4` 已过时，本机实际是 `f61fa44841707782`；漏传 `--fingerprint` 会在 `oem dsu demand` 直接报 `pinned, aligned DSU metadata not found`。
+- **DSU 指纹**：本机实际是 `f61fa44841707782`（2026-12-25 起监控／启动脚本默认值已更新为此值）；该指纹只适用这台手机，换机必须重新获取并传入，指纹不符会在 `oem dsu demand` 直接报 `pinned, aligned DSU metadata not found`。
 - **缺档案时用别的机型代替**：禁止。先查 AGENTS.md 第 5 节，查不到就问用户。
 
 ## 7. 流程教训

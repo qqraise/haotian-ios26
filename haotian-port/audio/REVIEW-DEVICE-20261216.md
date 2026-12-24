@@ -1,5 +1,7 @@
 # Session01 实机无声复核与下一轮输入遥测
 
+> 注：文中引用的 `evidence/20261216/…` 等旧证据已归档至档案仓库 `qqraise/haotian-ios26-port`（2026-12-25 从本仓库删除）。
+
 实机启动：2026-12-16 06:08:12 UTC；内核 SHA256
 `30b2a702aaf38ea258e946b462a81e3bf0adca64f5346e4508cd6cbf7ec3dfcb`，
 payload SHA256 `3e00b3f8ca1c8818c5f9e92137103fc817d0a047919d4e6f78f50c285896de76`。

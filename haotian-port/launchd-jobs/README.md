@@ -7,7 +7,7 @@
 | 证据（仓库内日志） | 说明 |
 |---|---|
 | `installed application manifest present … /flash/Applications/Music.app`、`Photos.app` | App 已安装 |
-| `[182.646] Music[70] triggered unnest …` → `[182.872] Music[70] Corpse allowed 1 of 5`（`display-host-manual/evidence/2026-12-14/recorded/kernel-full.log`） | Music 进程起来约 0.23 秒后崩溃 |
+| `[182.646] Music[70] triggered unnest …` → `[182.872] Music[70] Corpse allowed 1 of 5`（`display-host-manual` 历史日志 `recorded/kernel-full.log`，已归档至档案仓库 `qqraise/haotian-ios26-port`） | Music 进程起来约 0.23 秒后崩溃 |
 | `Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 70` | 没有人接收崩溃通知，所以没有崩溃报告。负责接收的 `com.apple.ReportCrash` 没有登记 |
 | 同一目录里 `MobilePhone[71]`～`[74]` 连续四次 Corpse | “电话”也是同一种死法 |
 | `Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.mobileslideshow / com.apple.Music` | SpringBoard 拿不到这两个 App 的画面 |
