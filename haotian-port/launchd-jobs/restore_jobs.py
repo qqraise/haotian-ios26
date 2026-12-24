@@ -45,8 +45,53 @@ START_TRIGGERS = ("RunAtLoad", "KeepAlive", "StartInterval", "StartCalendarInter
 RUN_AS_ROOT = {"com.apple.mobile.installd"}
 # With the driver up, Settings needs these two; they are named jobs in build.sh and keep their triggers.
 WIFI_JOBS = ("com.apple.wifid", "com.apple.wifip2pd")
+# S3.2: --enable-bluetooth 时放行（默认关）。bluetoothd/BTServer 在 DENY 里按子串被拦，
+# 这里按 job 文件名精确放行并保留其触发器（仿 wifi）；BlueTool 是本仓 bluetool 的 MachService，
+# stock 缓存里没有同名 job，放行条目留作占位。aonsensed 不在此处、行为不变。
+BLUETOOTH_JOBS = ("com.apple.bluetoothd", "bluetoothd", "com.apple.BTServer", "BTServer",
+                  "com.apple.BlueTool", "BlueTool")
+# Jobs whose EnvironmentVariables must carry CA_DISABLE_SECURE_INDICATOR=1 under --identity v57.
+SIL_JOBS = ("com.apple.backboardd", "com.apple.SpringBoard")
 
 OMIT = object()
+
+
+def sanitize_job(job, identity=""):
+    """Portable job adjustments shared by restored and already registered jobs.
+
+    - _Conclave: launchd rejects conclaves it does not trust; the key is never useful on this port.
+    - mobileactivationd: never keep a crash-looping activation daemon alive; retry no sooner than 10 min.
+    - configd: keep the network configuration daemon alive and stop jetsam pressure-exiting it.
+    - identity v57: hide the secure-indicator layer via the environment of backboardd/SpringBoard.
+    """
+    job = dict(job)
+    changed = False
+
+    def set_key(key, value):
+        nonlocal changed
+        if key not in job or job[key] != value:
+            job[key] = value
+            changed = True
+
+    if "_Conclave" in job:
+        del job["_Conclave"]
+        changed = True
+    label = job.get("Label")
+    if label == "com.apple.mobileactivationd":
+        set_key("KeepAlive", False)
+        set_key("ThrottleInterval", 600)
+    elif label == "com.apple.configd":
+        set_key("KeepAlive", True)
+        if "EnablePressuredExit" in job:
+            del job["EnablePressuredExit"]
+            changed = True
+    if identity == "v57" and label in SIL_JOBS:
+        env = dict(job.get("EnvironmentVariables") or {})
+        if env.get("CA_DISABLE_SECURE_INDICATOR") != "1":
+            env["CA_DISABLE_SECURE_INDICATOR"] = "1"
+            job["EnvironmentVariables"] = env
+            changed = True
+    return job, changed
 
 
 def feature_flags(directory):
@@ -113,7 +158,7 @@ def baseband_twin(job, registered):
                 (off and other.get("_LimitLoadToDeviceTree") == off)) for other in registered)
 
 
-def select(stock, flags, registered, present=None, allow=(), wifi=False):
+def select(stock, flags, registered, present=None, allow=(), wifi=False, identity="", bluetooth=False):
     """What to add to the {cache key: job} registered, as another such, and {reason: [labels]} of the rest."""
     deny = tuple(word for word in DENY if word not in allow)
     chosen, left = {}, {}
@@ -127,7 +172,7 @@ def select(stock, flags, registered, present=None, allow=(), wifi=False):
     for key in sorted(stock):
         directory = next((d for d in JOB_DIRECTORIES if key.startswith(d)), None)
         name = key.rsplit("/", 1)[-1].removesuffix(".plist")
-        named = wifi and name in WIFI_JOBS
+        named = (wifi and name in WIFI_JOBS) or (bluetooth and name in BLUETOOTH_JOBS)
         if key in registered:
             skip("registered already", name)
             continue
@@ -138,6 +183,7 @@ def select(stock, flags, registered, present=None, allow=(), wifi=False):
             skip("denied", name)
             continue
         job = resolve(stock[key], flags)
+        job, _ = sanitize_job(job, identity)
         if isinstance(job.get("MachServices"), dict):
             job["MachServices"] = {n: v for n, v in job["MachServices"].items() if v is not False}
         if job.get("Disabled") is True or not job.get("MachServices") or not job.get("Label"):
@@ -174,7 +220,7 @@ def select(stock, flags, registered, present=None, allow=(), wifi=False):
     return chosen, left
 
 
-def restore(tree, stock_cache, features, present=None, allow=(), wifi=False):
+def restore(tree, stock_cache, features, present=None, allow=(), wifi=False, identity="", bluetooth=False):
     """Add the jobs to an extracted RAM disk: LaunchDaemons/ and xpc/launchd.plist, which must agree."""
     tree = Path(tree)
     cache_path = tree / "xpc/launchd.plist"
@@ -183,23 +229,38 @@ def restore(tree, stock_cache, features, present=None, allow=(), wifi=False):
     before = dict(cache["LaunchDaemons"])
     if len(stock) < 300:
         raise ValueError(f"{stock_cache} has {len(stock)} jobs: that is not the stock cache of 23G90 (691)")
-    chosen, left = select(stock, feature_flags(features), before, present, allow, wifi)
+    chosen, left = select(stock, feature_flags(features), before, present, allow, wifi, identity, bluetooth)
     files = {}
+    changed_existing = {}
+    for key, job in before.items():
+        clean, changed = sanitize_job(job, identity)
+        if changed:
+            changed_existing[key] = clean
+            path = tree / "LaunchDaemons" / key.rsplit("/", 1)[-1]
+            if path.is_file():
+                if path.exists() and path.read_bytes() != plistlib.dumps(clean, fmt=plistlib.FMT_BINARY):
+                    files[path] = plistlib.dumps(clean, fmt=plistlib.FMT_BINARY)
     for key, job in chosen.items():
         path = tree / "LaunchDaemons" / key.rsplit("/", 1)[-1]
         if path.exists() or path in files:
             raise ValueError(f"refusing to replace the job {path.name}")
         files[path] = plistlib.dumps(job, fmt=plistlib.FMT_BINARY)
     for path, data in files.items():
-        path.write_bytes(data)
-        path.chmod(0o644)
+        if not path.exists() or path.read_bytes() != data:
+            path.write_bytes(data)
+            path.chmod(0o644)
+    cache["LaunchDaemons"].update(changed_existing)
     cache["LaunchDaemons"].update(chosen)
-    if any(cache["LaunchDaemons"][key] != job for key, job in before.items()):
-        raise AssertionError("a registered job changed")
+    for key, job in before.items():
+        if key in changed_existing:
+            continue
+        if cache["LaunchDaemons"][key] != job:
+            raise AssertionError("a registered job changed")
     cache_path.write_bytes(plistlib.dumps(cache, fmt=plistlib.FMT_BINARY))
     return {"registered_before": len(before), "added": len(chosen),
             "registered_after": len(cache["LaunchDaemons"]),
             "added_labels": sorted(job["Label"] for job in chosen.values()),
+            "sanitized_existing": sorted(changed_existing),
             "left_out": {reason: sorted(names) for reason, names in sorted(left.items())}}
 
 
@@ -222,11 +283,15 @@ def main():
     where.add_argument("--rootfs", type=Path, help="the extracted system volume")
     parser.add_argument("--allow", action="append", default=[], metavar="WORD", help="take one word out of DENY")
     parser.add_argument("--wifi", action="store_true", help="also wifid and wifip2pd, if they are not registered")
+    parser.add_argument("--enable-bluetooth", action="store_true",
+                        help="also the named bluetooth jobs (bluetoothd/BTServer/BlueTool), if not registered")
+    parser.add_argument("--identity", choices=("", "v57"), default="",
+                        help="v57: inject CA_DISABLE_SECURE_INDICATOR=1 into backboardd and SpringBoard")
     parser.add_argument("--report", type=Path)
     parser.add_argument("tree", type=Path, help="the extracted RAM disk")
     args = parser.parse_args()
     report = restore(args.tree, args.stock_cache, args.features, presence(args.programs, args.rootfs),
-                     args.allow, args.wifi)
+                     args.allow, args.wifi, args.identity, args.enable_bluetooth)
     if args.report:
         args.report.write_text(json.dumps(report, indent=2) + "\n")
     print(f"{report['registered_before']} jobs were registered, {report['added']} added")

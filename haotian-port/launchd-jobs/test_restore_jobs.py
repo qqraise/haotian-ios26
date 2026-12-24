@@ -15,6 +15,9 @@ import build_ramdisk
 import restore_jobs
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "build-preflight"))
+from test_gpu_inputs import make_air, make_zap  # noqa: E402
+
 MKAPFS = None
 DAEMONS, ANGELS = restore_jobs.JOB_DIRECTORIES
 
@@ -58,8 +61,9 @@ def stock_cache():
 def ramdisk_tree(root):
     registered = [job("com.apple.sleepd", "com.apple.sleepd.sleepserver", KeepAlive=True),
                   job("com.apple.audiomxd", "com.apple.audioserver", RunAtLoad=True)]
-    for name in ("LaunchDaemons", "xpc", "etc", "sbin", "fw"):
+    for name in ("LaunchDaemons", "xpc", "etc", "sbin", "fw", "lib"):
         (root / name).mkdir(parents=True)
+        (root / name).chmod(0o755)
     cache = {"LaunchDaemons": {f"{DAEMONS}{j['Label']}.plist": j for j in registered}, "AppExtensions": {"a": 1}}
     for j in registered:
         (root / "LaunchDaemons" / f"{j['Label']}.plist").write_bytes(plistlib.dumps(j, fmt=plistlib.FMT_BINARY))
@@ -70,6 +74,8 @@ def ramdisk_tree(root):
     (root / "sbin/init").write_bytes(b"\xcf\xfa\xed\xfe" + bytes(70000))
     (root / "sbin/init").chmod(0o755)
     (root / "fw/gpu.bin").write_bytes(bytes(range(256)) * 40)
+    (root / "fw/gen80000_zap.mbn").write_bytes(make_zap())
+    (root / "lib/libannibaleair.dylib").write_bytes(make_air())
     (root / "etc/link").symlink_to("/private/etc/target")
     return registered
 
@@ -190,15 +196,23 @@ class RestoreTest(unittest.TestCase):
         subprocess.run([sys.executable, str(MKAPFS), "-z", "--plain", "fw", "-o", str(source),
                         f"annibale={self.root / 'tree'},manifest={listing}"], check=True, stdout=subprocess.DEVNULL)
         sensors = self.sensor_fixture(self.root)
-        subprocess.run([sys.executable, str(HERE / "build_ramdisk.py"), "--ramdisk", str(source),
-                        "--stock-cache", str(self.stock), "--features", str(self.features),
-                        "--mkapfs", str(MKAPFS), "--sensors-dir", str(sensors),
-                        "--output", str(output)], check=True, capture_output=True)
+        # A restrictive build umask must not leak into new RAM disk stage directories.
+        command = ["/bin/sh", "-c", 'umask 077; exec "$@"', "sh", sys.executable,
+                   str(HERE / "build_ramdisk.py"), "--ramdisk", str(source),
+                   "--stock-cache", str(self.stock), "--features", str(self.features),
+                   "--mkapfs", str(MKAPFS), "--sensors-dir", str(sensors),
+                   "--output", str(output)]
+        subprocess.run(command, check=True, capture_output=True)
         report = json.loads(output.with_suffix(".json").read_text())
         self.assertEqual(len(report["sensors"]), 4)
         self.assertFalse(report["tested_on_device"])
+        self.assertTrue(report["gpu_inputs"]["ok"])
         files = {path: (kind, inode) for path, kind, inode in
                  build_ramdisk.walk(build_ramdisk.Container(str(output)).volumes()[0])}
+        for created in ("/fw", "/fw/vendor", "/fw/vendor/etc", "/fw/vendor/etc/sensors",
+                        "/fw/odm", "/fw/odm/etc/sensors",
+                        "/fw/mnt/vendor/persist/sensors"):
+            self.assertEqual(files[created][1].mode & 0o7777, 0o755, created)
         for rel, data in {
             "vendor/etc/sensors/sns_reg_config": b"file=input=json.lst\n",
             "odm/etc/sensors/config/json.lst": b"sm8750_default_sensors.json\n",
@@ -251,6 +265,99 @@ class RestoreTest(unittest.TestCase):
         self.assertIn("/LaunchDaemons/com.apple.wifid.plist", files)
         again = subprocess.run(command, capture_output=True, text=True)
         self.assertIn("refusing to overwrite", again.stderr)
+
+    def test_sanitize_job_governance(self):
+        act = job("com.apple.mobileactivationd", "actd.plist", KeepAlive=True,
+                               ThrottleInterval=5, _Conclave={"x": 1})
+        clean, changed = restore_jobs.sanitize_job(act, "")
+        self.assertTrue(changed)
+        self.assertNotIn("_Conclave", clean)
+        self.assertFalse(clean["KeepAlive"])
+        self.assertEqual(clean["ThrottleInterval"], 600)
+
+        configd = job("com.apple.configd", "configd.plist", EnablePressuredExit=True)
+        clean, _ = restore_jobs.sanitize_job(configd, "")
+        self.assertTrue(clean["KeepAlive"])
+        self.assertNotIn("EnablePressuredExit", clean)
+
+        bb = job("com.apple.backboardd", "backboardd.plist", RunAtLoad=True)
+        plain, _ = restore_jobs.sanitize_job(bb, "")
+        self.assertNotIn("EnvironmentVariables", plain)
+        v57, _ = restore_jobs.sanitize_job(bb, "v57")
+        self.assertEqual(v57["EnvironmentVariables"]["CA_DISABLE_SECURE_INDICATOR"], "1")
+
+    def test_tcs3720_patch_and_audio_hal_builtin(self):
+        import json as jsonlib
+        doc = {"tcs3720_fb_platform": {".als": {".def_config": {
+            "display_brightness": {"data": "255"}, "residuals_enabled": {"data": "1"},
+            "a_time_us": {"data": "1000"}, "a_mode_cfg": {"data": "1"},
+            "keep_me": {"data": "7"}}}}}
+        raw = jsonlib.dumps(doc, indent=2).encode()
+        patched, report = build_ramdisk.patch_tcs3720_sensors(
+            {build_ramdisk.TCS_ODM: raw})
+        out = jsonlib.loads(patched[build_ramdisk.TCS_ODM])
+        section = out["tcs3720_fb_platform"][".als"][".def_config"]
+        self.assertEqual({k: section[k]["data"] for k in build_ramdisk.TCS_ODM_FIELDS},
+                         build_ramdisk.TCS_ODM_FIELDS)
+        self.assertEqual(section["keep_me"]["data"], "7")
+        self.assertNotEqual(report[build_ramdisk.TCS_ODM]["before_sha256"],
+                            report[build_ramdisk.TCS_ODM]["after_sha256"])
+        with self.assertRaises(SystemExit):
+            build_ramdisk.patch_tcs3720_sensors({})
+
+        rc = "#!/bin/sh\nexec /annibale/bin/audio_hal_mount\necho kept\n# audio_hal_mount mentioned\n"
+        new_rc, removed = build_ramdisk.drop_audio_hal_mount(rc)
+        self.assertEqual(removed, 1)
+        self.assertNotIn("exec /annibale/bin/audio_hal_mount", new_rc)
+        self.assertIn("echo kept", new_rc)
+        self.assertIn("# audio_hal_mount mentioned", new_rc)
+        with self.assertRaises(SystemExit):
+            build_ramdisk.drop_audio_hal_mount("echo nothing\n")
+
+        skeleton = [line.split("\t")[-1] for line in build_ramdisk.SKELETON]
+        self.assertIn("/private/var/db/annibale-pipeharvest", skeleton)
+        self.assertIn("/private/var/db/annibale-nircache", skeleton)
+        total = sum(len(line) + 1 for line in build_ramdisk.SKELETON)
+        self.assertLess(total, 16384)
+
+    def test_missing_gpu_inputs_fail_and_can_be_supplied(self):
+        if MKAPFS is None:
+            self.skipTest("no mkapfs.py given")
+        source, output = self.root / "gpu-in.apfs", self.root / "gpu-out.apfs"
+        tree = self.root / "tree"
+        (tree / "fw/gen80000_zap.mbn").unlink()
+        (tree / "lib/libannibaleair.dylib").unlink()
+        listing = self.root / "gpu-in.tsv"
+        listing.write_text("100755\t0\t0\tsbin/init\n100640\t25\t25\tfw/gpu.bin\n")
+        subprocess.run([sys.executable, str(MKAPFS), "-z", "--plain", "fw", "-o", str(source),
+                        f"annibale={tree},manifest={listing}"], check=True, stdout=subprocess.DEVNULL)
+        command = [sys.executable, str(HERE / "build_ramdisk.py"), "--ramdisk", str(source),
+                   "--stock-cache", str(self.stock), "--features", str(self.features),
+                   "--mkapfs", str(MKAPFS), "--output", str(output)]
+        missing = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("gen80000_zap.mbn", missing.stderr)
+        self.assertIn("libannibaleair.dylib", missing.stderr)
+        self.assertFalse(output.exists())
+        zap, air = self.root / "zap.mbn", self.root / "air.dylib"
+        zap.write_bytes(make_zap())
+        air.write_bytes(make_air())
+        subprocess.run([*command, "--gpu-fw", str(zap), "--air-lib", str(air)],
+                       check=True, capture_output=True)
+        files = {path: (kind, inode) for path, kind, inode in
+                 build_ramdisk.walk(build_ramdisk.Container(str(output)).volumes()[0])}
+        self.assertEqual(files["/fw/gen80000_zap.mbn"][1].contents(), make_zap())
+        self.assertEqual(files["/lib/libannibaleair.dylib"][1].contents(), make_air())
+        report = json.loads(output.with_suffix(".json").read_text())
+        self.assertTrue(report["gpu_inputs"]["ok"])
+        bad = self.root / "bad-air.dylib"
+        bad.write_bytes(make_air(cpusubtype=0))
+        (self.root / "failure.apfs").unlink(missing_ok=True)
+        failed = subprocess.run([*command[:-1], str(self.root / "failure.apfs"),
+                                 "--gpu-fw", str(zap), "--air-lib", str(bad)],
+                                capture_output=True, text=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("arm64e", failed.stderr)
 
 
 if __name__ == "__main__":

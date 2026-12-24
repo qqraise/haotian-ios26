@@ -58,7 +58,15 @@ def restore(stock, destination, diagnostic=False):
     flags = feature_flags(stock)
     for domain in ('AirPlay', 'CoreAudioServices', 'SoundAnalysis'):
         assert (stock / ('features-' + domain + '.plist')).is_file(), domain
-    destination.mkdir(exist_ok=True, parents=True)
+    if not destination.exists():
+        missing = []
+        current = destination
+        while not current.exists():
+            missing.append(current)
+            current = current.parent
+        for directory in reversed(missing):
+            directory.mkdir()
+            directory.chmod(0o755)
     records = []
     for label, program in (
         ('com.apple.audiomxd', '/usr/libexec/audiomxd'),

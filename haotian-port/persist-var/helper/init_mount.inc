@@ -367,7 +367,7 @@ haotian_restore_lock_preferences(void)
 static int
 mount_writable(void)
 {
-	static char skeleton[16384];
+	static char skeleton[32768];
 	static const char *const markers[] = { "/private/var/db/diagnostics/.migrated",
 		                               "/private/var/db/diagnostics/timesync/.migrated", "/private/var/db/uuidtext/.migrated" };
 	int ok = 0, kind, fd, made = 0, files = 0, persist = 0;
@@ -592,6 +592,10 @@ restore_var(void)
 	chmod("/private/var/db/annibale-aircache", 0777);
 	mkdir("/private/var/db/annibale-ir3cache", 0777);
 	chmod("/private/var/db/annibale-ir3cache", 0777);
+	mkdir("/private/var/db/annibale-pipeharvest", 0777);
+	chmod("/private/var/db/annibale-pipeharvest", 0777);
+	mkdir("/private/var/db/annibale-nircache", 0777);
+	chmod("/private/var/db/annibale-nircache", 0777);
 	mkdir("/private/var/preferences", 0755);
 	mkdir("/private/var/root", 0750);
 	mkdir("/private/var/root/Library", 0750);

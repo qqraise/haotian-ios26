@@ -1,0 +1,86 @@
+name: check
+
+# Stage 2（S2.1）：push/PR 时在 Ubuntu 上跑 AGENTS.md §6 的主机测试循环，
+# 外加此前漏接的 unixnu-wifi/test_apply_minicrypto 与 build-preflight 门禁脚本。
+# 平台过滤结论（2026-12-25 逐个核对 12 个测试文件及其调用点）：
+#   - 12 个测试均不依赖 lipo / otool / PlistBuddy / plutil / codesign / /opt/homebrew 路径；
+#     restore_jobs 与 test_preferences 用 Python 标准库 plistlib（跨平台）。
+#   - 需要 C/C++ 编译器的测试（test_battery_policy、test_fault_state、test_audio_mount 硬编码
+#     `clang`，test_preferences 硬编码 `clang++`；sensor-wifi 为 clang||cc 并在无编译器时 skip；
+#     test_boot_safety 用 `cc`）生成的是自包含 C11/C++17 片段 + -fsanitize，Linux clang 同样支持，
+#     故下方显式安装 clang，而不是跳过这些测试。
+#   - launchd-jobs/test_restore_jobs 不传 mkapfs.py 参数运行：3 个需要上游 mkapfs.py（不在本仓）
+#     的整盘打包子测试会自己 skipTest，其余离线子测试照常覆盖；带参完整模式仍是本机命令（见 AGENTS.md §6）。
+#   - unixnu-wifi/test_apply_minicrypto 在无内核树时走「锚点校验通过」分支，仍验证锚点/替换与防重复。
+# 本机未装容器运行时，Ubuntu 首跑结果以本 workflow 第一次运行日志为准。
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装 clang（多个主机测试硬编码 clang/clang++ 且用 ASan/UBSan）
+        run: |
+          set -eux
+          sudo apt-get update
+          sudo apt-get install -y clang
+          clang --version | head -1
+          clang++ --version | head -1
+
+      - name: Stage 2 工程门禁静态校验（kernel.yml 步序 / apply_kernel 配对测试 / GPU 预检调用）
+        run: python3 haotian-port/build-preflight/verify_kernel_gates.py
+
+      - name: 主机测试循环（AGENTS.md §6 的 11 项 + test_apply_minicrypto + test_verify_gates）
+        run: |
+          set -u
+          failed=""
+          for t in launchd-jobs/test_restore_jobs wifi-peach-20261215/test_preflight \
+                   wifi-peach-20261215/test_read_firmware_fat sensor-wifi/test_apply_kernel \
+                   persist-var/loader/test_battery_policy persist-var/loader/test_fault_state \
+                   persist-var/loader/test_boot_safety persist-var/scripts/test_scripts \
+                   audio/test_audio_mount display-lock/test_preferences \
+                   build-preflight/test_gpu_inputs build-preflight/test_verify_gates \
+                   unixnu-wifi/test_apply_minicrypto bluetooth/test_bluetooth_userspace; do
+            echo "== $t"
+            if python3 "haotian-port/$t.py"; then
+              echo "PASS：$t"
+            else
+              echo "失败：$t"
+              failed="$failed $t"
+            fi
+          done
+          if [ -n "$failed" ]; then
+            echo "主机测试失败:$failed"
+            exit 1
+          fi
+          echo "全部主机测试通过"
+
+      # Stage 1 的 6 个变换测试需要真实内核树做结构断言；浅克隆固定上游后运行。
+      # （kernel.yml 在编译链里另有同名测试步，此处覆盖「无编译的 PR 快速门禁」。）
+      - name: Stage 1 变换结构测试（浅克隆固定上游内核树）
+        run: |
+          set -eux
+          git init fetched/kernel
+          git -C fetched/kernel remote add origin https://github.com/iola1999/hackios-xnu-kernel
+          git -C fetched/kernel fetch --depth 1 origin 3a77e8eb653c7dbd963e6906dda98da72abe9629
+          git -C fetched/kernel checkout --detach FETCH_HEAD
+          for t in sandbox-blastdoor/test_apply_kernel display-dpu-scale/test_dpu_scale \
+                   vm-oom-guard/test_vm_oom_guard gpu-dcvs/test_apply_kernel \
+                   psci-tune/test_apply_kernel driver-bringup/test_battery_egpio \
+                   audio/test_mic_gate audio/test_adsp_poll; do
+            echo "== $t"
+            python3 "haotian-port/$t.py" fetched/kernel
+          done

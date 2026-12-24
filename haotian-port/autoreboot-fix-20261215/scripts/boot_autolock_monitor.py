@@ -5,6 +5,12 @@
 No files are deleted here: one rolling ``latest.log`` is overwritten each iteration (1.3 MB ring
 snapshot) and a copy is kept every --keep-every seconds. Every command/timeout is logged to
 commands.jsonl; timeline.jsonl gets one record per snapshot.
+
+Before long runs (900 s or more, especially repeated boots) check the target's
+``/private/var`` free space (``adb shell df -k /private/var``): a full data volume
+panics in tzinit and looks like an early boot stop, not a display failure, and
+/dirs_cleaner adds about 90 MB on each boot (haotian-hakios H-83, ROOTCAUSE
+section 5).  Use that table before blaming the last UI line.
 """
 import argparse, json, os, pathlib, re, shutil, subprocess, sys, time
 

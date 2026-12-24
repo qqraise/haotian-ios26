@@ -485,7 +485,7 @@ class TestStandalonePackager(unittest.TestCase):
 
 
 class TestBuildPayloadIdentity(unittest.TestCase):
-    def build(self, *extra):
+    def build(self, *extra, gpu_preflight=False):
         script = HERE.parent / "scripts" / "build_payload.py"
         mkpayload = HERE.parents[2] / "tools" / "mkpayload.py"
         directory = tempfile.TemporaryDirectory()
@@ -497,10 +497,11 @@ class TestBuildPayloadIdentity(unittest.TestCase):
         (work / "ramdisk-persist.apfs").write_bytes(b"ramdisk fixture")
         (work / "bootstrap.apfs").write_bytes(b"bootstrap fixture")
         out = directory / "payload.bin"
+        flags = [] if gpu_preflight else ["--no-gpu-preflight"]
         result = subprocess.run([
             sys.executable, str(script), "--workdir", str(work),
             "--mkpayload", str(mkpayload), "--no-verify-inputs",
-            "--output", str(out), *extra,
+            "--output", str(out), *flags, *extra,
         ], capture_output=True, text=True)
         return result, out
 
@@ -546,6 +547,13 @@ class TestBuildPayloadIdentity(unittest.TestCase):
         result, out = self.build("--identity", "d22")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.entries(out.read_bytes())["identity"], b"d22\0")
+
+    def test_gpu_inputs_are_required_by_default(self):
+        result, out = self.build(gpu_preflight=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("annibale GPU inputs", result.stderr)
+        self.assertFalse(out.exists())
+        self.assertFalse((out.parent / "payload-manifest.json").exists())
 
     def test_unknown_identity_is_rejected_before_creating_output(self):
         result, out = self.build("--identity", "v99")

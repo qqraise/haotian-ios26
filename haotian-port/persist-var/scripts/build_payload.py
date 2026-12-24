@@ -29,6 +29,8 @@ ap.add_argument('--bt', type=int, choices=range(5), default=0,
 ap.add_argument('--identity', choices=('', 'd22', 'v57'), default='',
                 help='explicit loader device-tree identity entry (v57 = iPhone 17/iOS 26; default: loader D22)')
 ap.add_argument('--cmdline-extra', default='', help='extra boot-arg tokens appended to cmdline (single-variable experiments)')
+ap.add_argument('--no-gpu-preflight', action='store_true',
+                help='skip the annibale GPU zap/AIR hard check (synthetic host fixtures only)')
 a = ap.parse_args()
 if a.kernel and not a.no_verify_inputs:
     ap.error('--kernel is not the pinned one: add --no-verify-inputs')
@@ -96,6 +98,19 @@ def check_radio():
         raise SystemExit(f'{kernel} has no WCN7860 / UniXNU WCN7850 driver: build it with wifi=yes from this tree')
 
 
+def check_gpu():
+    """Reject a RAM disk that lacks the annibale GPU zap firmware or arm64e AIR library."""
+    sys.path.insert(0, str(PORT / 'build-preflight'))
+    import gpu_inputs
+    result = gpu_inputs.check_ramdisk(ramdisk)
+    if not result['ok']:
+        raise SystemExit('the payload RAM disk lacks required annibale GPU inputs:\n  ' +
+                         '\n  '.join(result['errors']))
+    return result
+
+
+gpu_report = None if a.no_gpu_preflight else check_gpu()
+
 if a.wifi:
     check_radio()
 exact = cmdline + (' wifi_mac=@factory' if a.wifi_mac_file else '')
@@ -128,7 +143,7 @@ record = {
     'payload': out.name, 'bytes': out.stat().st_size, 'sha256': sha(out),
     'kernel_sha256': sha(kernel), 'ramdisk_sha256': ramdisk_sha, 'rdimage_sha256': sha(rdimage),
     'cmdline': exact, 'loader_version': a.loader_version, 'identity': a.identity or 'default',
-    'dsu_ramvar': False,
+    'dsu_ramvar': False, 'gpu_inputs_verified': gpu_report is not None,
 }
 (out.parent / 'payload-manifest.json').write_text(json.dumps(record, indent=2) + '\n')
 print(json.dumps({k: v for k, v in record.items() if k != 'cmdline'}, indent=2))
