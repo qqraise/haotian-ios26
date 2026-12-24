@@ -12,7 +12,7 @@
 | 系统铃声路由 | **实机日志通过，待人工听感** | 23G90 系统盘为 `iPhone14,7`／`D27AP`，音频身份 shim 改为 `D27AP`／`AcousticID 8008`／`MG 0x557f4651`；`audio-d27-final-run1` 110 s：`route: 1 output`（Speaker）、`queue-start 0`、PCM `sent 957 done 957`、双功放待机。见 [d27-identity-route.md](haotian-port/audio/evidence/20261224/d27-identity-route.md) |
 | B4 Wi-Fi | **已通过（实机日志＋用户确认）** | 完整 UniXNU Ath12kWifi 栈；用户在设定页连上 WPA2-PSK 后确认 Safari 可开网页；22,112 封包送出／41,338 收到（约 52.6 MB）、dropped 0、无 panic、Android `_a` 恢复。仅验证 WPA2-PSK（CCMP）。见 [device-run-b4-pass.md](haotian-port/unixnu-wifi/evidence/20261224/device-run-b4-pass.md) |
 | B5 蓝牙 | **已通过（实机日志）** | `bluetooth_a` 为 `brh*`（WCN7861 Peach v2）；PERI 全流程→`tmel_peach_20.elf`→ACTIVATE BT→HCI reset→LE scan，`bt: done: … 29 LE devices in 10 s`、`android_restored: true`。iOS `bluetoothd`（`bt=4`）用户态未做。见 [b5-device-run.md](haotian-port/bluetooth/evidence/20261224/b5-device-run.md) |
-| C1 身份 `v57` | **实机日志通过（180 s）** | `identity v57`／`V57AP`／`Darwin 25.6.0 iPhone18,3`、`Misconfigured` 0 次、B3 测试音正常；UI 目视截图可补。见 [c1-v57-run2.md](haotian-port/persist-var/evidence/20261224/c1-v57-run2.md) |
+| C1 身份 `v57` | **已通过（实机日志＋用户确认＋截图）** | `identity v57`／`V57AP`／`Darwin 25.6.0 iPhone18,3`、`Misconfigured` 0 次、B3 测试音正常；2026-12-25 实机「关于本机」显示 iOS 26.6.2／iPhone 17／MQAC2LL/A、主屏幕与状态栏正常，用户目视确认（序列号已遮蔽）。见 [c1-v57-visual.md](haotian-port/persist-var/evidence/20261225/c1-v57-visual.md)（日志轮 [c1-v57-run2.md](haotian-port/persist-var/evidence/20261224/c1-v57-run2.md)） |
 | C2 感测器 | **实机日志通过（60 s）** | 本机 508 档设定／校准树经 `build_ramdisk.py --sensors-dir` 打入 RAM 盘；SUID `registry`/`accel`/`ambient_light`/`proximity` 均 `count=1`，收到 accel／ALS／proximity 事件，`input26` dispatch；`android_restored: true`。残留 `apps_std` ext 33（ftrunc/frename）ENOSYS 非阻塞。见 [c2-sensor-success.md](haotian-port/sensors/evidence/20261224/c2-sensor-success.md) |
 | 触控拖曳／绘图／截图 | **已确认**（B2 内） | 回归时再开 `haotian_input_trace=1` |
 | 振动／相机／行动网路／影片硬解 | **未做** | 各为独立移植工作，开工前先写方案 |
@@ -66,7 +66,7 @@
 
 - **Wi-Fi**：只验证 WPA2-PSK（CCMP）；WPA3/SAE、TKIP group key 未实作；断线重连、休眠唤醒等长期稳定性未验证。
 - **音讯**：系统铃声路由已达实机日志级，用户人工听感确认待补；通话上行（mic）未验证。
-- **C1 身份 v57**：日志级通过；设定页／状态列目视截图未补。
+- **C1 身份 v57**：已完成实机日志＋目视截图确认（关于本机、主屏幕、状态栏正常，无 Misconfigured 弹窗；用户确认，序列号已遮蔽），见 [c1-v57-visual.md](haotian-port/persist-var/evidence/20261225/c1-v57-visual.md)。
 - **C2 感测器**：UI 自动旋转、环境光调亮度的实际外观未人工确认；`apps_std` ext 33 ENOSYS 残留可补。
 - **Metal/GPU**：需做一次明确验收（帧率／合成路径），确认是否达到 annibale 的 Metal 硬体加速（freedreno 路线）同等程度。
 
