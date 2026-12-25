@@ -1,6 +1,7 @@
 #include "haotian_test_tone.h"
-/* One 0.6 s sequence: T, B, both. No direct DMA or amplifier bypass. It is
- * enqueued only by explicit boot argument and only into an empty PCM ring. */
+/* One ~0.67 s sequence: T low, B low, both quiet, both loud. No direct DMA or
+ * amplifier bypass. It is enqueued only by explicit boot argument and only
+ * into an empty PCM ring. */
 static void haotian_queue_test_tone(void) {
     uint32_t enabled=0,queued=0;
     (void)PE_parse_boot_argn("haotian_audio_tone",&enabled,sizeof(enabled));
@@ -17,5 +18,5 @@ static void haotian_queue_test_tone(void) {
         queued=HT_TONE_FRAMES;
     }
     lck_spin_unlock(audio_spin_lock);
-    say("haotian test tone queued %u frames (T, B, both; normal PCM guard)\n",queued);
+    say("haotian test tone queued %u frames (T low, B low, both quiet, both loud; normal PCM guard)\n",queued);
 }

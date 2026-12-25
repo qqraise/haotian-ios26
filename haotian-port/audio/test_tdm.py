@@ -289,23 +289,33 @@ int main(int argc, char **argv) {
         for (uint32_t i=0;i<HT_TONE_FRAMES;i++) {
             assert(ht_tone_frame(i,sample));
             for (unsigned ch=0;ch<2;ch++) assert(sample[ch]>=-4096 && sample[ch]<=4096);
-            if (i<HT_TONE_SEGMENT) assert(sample[1]==0);
-            else if(i<2*HT_TONE_SEGMENT) assert(sample[0]==0);
-            else assert(sample[0]==sample[1]);
-            if(i%HT_TONE_SEGMENT==0 || i%HT_TONE_SEGMENT==HT_TONE_SEGMENT-1)
+            uint32_t seg=i/HT_TONE_SEGMENT;
+            uint8_t chmask=ht_tone_seg_table[seg].ch;
+            if (!(chmask&1u)) assert(sample[0]==0);
+            if (!(chmask&2u)) assert(sample[1]==0);
+            if (seg==2) { /* quiet segment stays at half scale */
+                assert(sample[0]>=-1024 && sample[0]<=1024);
+                assert(sample[1]>=-1024 && sample[1]<=1024);
+            }
+            uint32_t local=i%HT_TONE_SEGMENT;
+            if (local==0 || local==HT_TONE_SEGMENT-1)
                 assert(!sample[0] && !sample[1]);
         }
-        assert(ht_tone_frame(264,sample) && sample[0]==4096 && sample[1]==0);
-        assert(ht_tone_frame(HT_TONE_SEGMENT+280,sample) && sample[0]==0 && sample[1]==-4096);
+        /* 1500 Hz reproduces the legacy 32-point table phase at frame 264. */
+        assert(ht_tone_frame(2*HT_TONE_SEGMENT+264,sample) && sample[0]==1024 && sample[1]==1024);
+        assert(ht_tone_frame(3*HT_TONE_SEGMENT+264,sample) && sample[0]==4096 && sample[1]==4096);
+        /* Low segments are single-channel; B low at frame 280 is negative. */
+        assert(ht_tone_frame(264,sample) && sample[1]==0 && sample[0]<0);
+        assert(ht_tone_frame(HT_TONE_SEGMENT+280,sample) && sample[0]==0 && sample[1]<0);
         ring_head=ring_tail=UINT32_MAX-100u;
         uint32_t before=ring_head;
         haotian_queue_test_tone();assert(ring_head==before);
         tone_enabled=1;haotian_queue_test_tone();assert(ring_head-ring_tail==HT_TONE_FRAMES);
-        uint32_t at=(ring_tail+264u)&RING_MASK;
-        assert(ring_storage[2*at]==4096 && ring_storage[2*at+1]==0);
+        uint32_t at=(ring_tail+3*HT_TONE_SEGMENT+264u)&RING_MASK;
+        assert(ring_storage[2*at]==4096 && ring_storage[2*at+1]==4096);
         before=ring_head;haotian_queue_test_tone();assert(ring_head==before);
         assert(amp_on_attempts==0 && amp_off_calls==0 && !locked);
-        puts("PASS: opt-in bounded stereo tone, fades, amplitude, ring wrap and no overwrite");
+        puts("PASS: opt-in bounded stereo tone, segment tables, fades, amplitudes, ring wrap and no overwrite");
     } else if (!strcmp(case_name, "test-warmup-and-poweron")) {
         sim_amp_fail_start = false;
         sim_loud = true;
